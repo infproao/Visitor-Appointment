@@ -1,0 +1,10 @@
+<template>
+  <!-- 扫码插图(发放 / 回收凭证页):用户提供的设计图 SQ.png(2026-12-03)。 -->
+  <img class="scan-ill" :src="illustration" alt="" width="80" />
+</template>
+<script setup>
+import illustration from '../assets/scan-illustration.png'
+</script>
+<style scoped>
+.scan-ill { display: block; width: 80px; height: auto; margin: 16px auto; }
+</style>

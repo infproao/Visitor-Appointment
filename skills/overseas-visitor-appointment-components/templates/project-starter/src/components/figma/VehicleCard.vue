@@ -118,7 +118,7 @@ function saveAndContinue() {
 .popup-form-card :deep(.figma-field), .popup-form-card :deep(.figma-field--focus) { box-shadow: none; }
 .vehicle-card-flow { width: 311px; }
 .vehicle-card-flow--full { width: 100%; }
-.vehicle-row { min-height: 48px; padding: 8px 12px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; border-radius: 8px; background: #E8F3FF; }
+.vehicle-row { min-height: 48px; padding: 8px 12px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; border-radius: 8px; background: linear-gradient(to right, #E4EFFF, #FFFFFF); }
 .vehicle-row strong { flex: 1; min-width: 0; color: #1D2129; font: 600 16px/24px "PingFang SC", sans-serif; }
 /* 设计稿 tag 基线：32×16、圆角 2；颜色按车辆卡片中的蓝色文字标签处理。 */
 .vehicle-type { width: 32px; height: 16px; min-width: 32px; margin-left: auto; padding: 0; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: 2px; color: #165DFF; background: #FFFFFF; font: 400 12px/16px "PingFang SC", sans-serif; text-align: center; }

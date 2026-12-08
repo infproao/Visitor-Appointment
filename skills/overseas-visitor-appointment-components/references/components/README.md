@@ -9,7 +9,7 @@
 
 | 口径 | 数量 | 说明 |
 |---|---|---|
-| `src/components/figma/index.js` 导出 | **33** | 32 个独立组件 + 1 个兼容别名 `FlowRecordCard`（含 2026-11-13 新增 `CollapseItem` / `FieldCheckbox` / `ActionBar`） |
+| `src/components/figma/index.js` 导出 | **36** | 32 个独立组件 + 1 个兼容别名 `FlowRecordCard`（含 2026-11-13 新增 `CollapseItem` / `FieldCheckbox` / `ActionBar`） |
 | `src/components/figma/*.vue` | **34** | 上述 33 个 + `ListCard.vue`（内部共享基座，不导出） |
 | `ComponentGallery.vue` 导航 | **6 组 37 项** | 设计规范 1 / 典型页面 1 / Field 5 / 通用组件 18 / 业务组件 6 / Popup 6 |
 | 内部工具 | 1 | `usePopupTeleport.js`（不计入组件数） |
@@ -44,6 +44,9 @@
 | `ActionBar` | 页面底部动作栏（三种样式） | `dual` 取消 / 提交；`selection` 已选摘要 + up 箭头 + 确定(N)；`auth` 附加授权 + 取消 / 下一步 |
 | `Tabs` | 详情页页签 | `items` / `modelValue` / **`full`** / **`height`**（默认 42）/ **`background`**；页面级差异**只能走这三个 prop** |
 | `Tag` | 状态标签 | `label` / `status`（7 类业务状态色）/ `size` / `variant`（`solid` / `soft`）/ `icon` / `iconSize` / `iconColor` |
+| `TopToast` | 消息通知（轻提示） | 白底卡片 + 绿色对勾，约 2 秒自动消失；`ref.show(text)` 调用 | 页面自写 `position: fixed` 提示条 |
+| `Notice` | 提示条（info / warning / success） | 圆角 12；文案换行；右侧信息用 `#extra` 插槽 | 页面自写 `<p>` 加背景色 |
+| `ScanFrame` | 扫码取景框（搜索框扫码入口、回收凭证扫码） | 四角取景框（SVG 绘制），仅用于扫码场景 | 页面自绘取景框 |
 | `InlineInput` | 行内状态胶囊（不是输入框） | `padding`（默认 4）/ `weight`（默认 400） |
 | `ContentRow` | 国旗 + 国家名 + 区号 + 勾选 | — |
 | `IconBox` | 所有图标的**唯一来源** | `name` / `size` / `color`；现有 `scan-qr-code` / `info` / `location` / `plus` / `down` / `up` / `arrow-left` / `close` / `user` / `car` |

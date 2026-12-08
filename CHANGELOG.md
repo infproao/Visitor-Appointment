@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+### 2026-12-03 基础组件与页面补齐（starter）
+- **访客须知**：同行人确认页、提交成功页、首页三处列表左内边距改为 0，正文离卡片边缘保持 16px；序号用 `list-style: decimal inside` 恢复。原因：Vant 全局重置 `ol,ul{list-style:none}` 会去掉序号。
+- **车辆卡片**：`VehicleCard` 的 `.vehicle-row` 背景改为 `linear-gradient(to right, #E4EFFF, #FFFFFF)`。
+- **新增组件**：`TopToast`（消息通知，轻提示，约 2 秒消失，由基础组件提升）、`Notice`（提示条，info / warning / success，圆角 12px）、`ScanFrame`（扫码取景框，回收凭证页使用）。导出数 33 → 36。
+- **图标**：`IconBox` 底层取 `@arco-iconbox/vue-pangea-mobile`（新增依赖）。close / info / location / plus / down / up / arrow-left / user / car / more 映射到图标包；`scan-qr-code` 与 `scan-frame` 保留 Figma SVG。
+- **新增页面**：`CredentialRecyclePage`，路由 `/security/recycle?no=预约单号&card=卡号`（`card` 可选，未传时进入扫码态；未传 `no` 时用示例单号 `VS20260301001`）。依赖 `CredentialScan`、`ScanFrame`、`ScanIllustration`、`mock/data.js`、`state/consent.js`、`state/credentials.js` 一并带入。
+- **对比结论（未新增）**：授权名单不新增组件，用 `Tag` 组合即可（工作区 `ConsentNames` 只是排序加标签）。折叠列表不新增，`CollapseItem` 已存在。
+- **门禁**：`npm run build` 与 `npm run gate` 通过（12 / 0 / 0）。
+
 ### 2026-11-16 清理旧版历史文件
 
 - 删除 `HANDOFF.md`、`访客预约-Skill构建方案.md` 与 `skills/visitor-appointment-prototype.zip`（旧版 26 文件包）；三个文件均不在 Skill 运行路径中，删除后 `npm run gate` 与 `npm run build` 通过。

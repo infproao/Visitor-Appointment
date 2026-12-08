@@ -777,7 +777,7 @@ function onLanguage(language) {
 
 /* 弹层正文（Popup slot） */
 .sheet-card { padding: 16px; border-radius: 12px; background: #FFFFFF; }
-.sheet-list { margin: 0; padding-left: 20px; display: grid; gap: 12px; color: #4E5969; font: 400 14px/22px "PingFang SC", sans-serif; }
+.sheet-list { margin: 0; padding-left: 0; list-style: decimal inside; display: grid; gap: 12px; color: #4E5969; font: 400 14px/22px "PingFang SC", sans-serif; }
 .sheet-list li::marker { color: #00AAA6; }
 .sheet-text { margin: 0; color: #4E5969; font: 400 14px/22px "PingFang SC", sans-serif; }
 

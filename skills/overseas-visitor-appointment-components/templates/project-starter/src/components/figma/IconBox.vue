@@ -5,19 +5,32 @@
        up=成员选择>底部已选择入口(1803:33585)，由同一 chevron 旋转 180° 得到；
        arrow-left/close=安保端详情 navbar-web(1042:17750)，path 原样保留、用 transform 平移到 20 盒居中
        统一固定尺寸盒 + flex 居中，颜色用 currentColor/prop 控制，不用 emoji 或自绘字形 -->
-  <svg class="icon-box" :width="size" :height="size" :viewBox="meta.viewBox" :opacity="meta.opacity" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- 2026-12-03 裁决：图标统一走 @arco-iconbox/vue-pangea-mobile（pkgIcons 映射），scan-qr-code / scan-frame 保留 Figma 原样 SVG -->
+  <component v-if="pkgIcon" :is="pkgIcon" class="icon-box" :width="size" :height="size" :style="{ color }" aria-hidden="true" />
+  <svg v-else class="icon-box" :width="size" :height="size" :viewBox="meta.viewBox" :opacity="meta.opacity" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <path v-bind="pathAttrs" />
   </svg>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import {
+  IconArrowLeft, IconCar, IconClose, IconDown, IconInfoCircle, IconLocation, IconMore, IconPlus, IconUp, IconUser
+} from '@arco-iconbox/vue-pangea-mobile'
 
 const props = defineProps({
   name: { type: String, required: true },
   size: { type: [Number, String], default: 16 },
   color: { type: String, default: 'currentColor' }
 })
+
+// 图标包映射（2026-12-03 用户裁决 A：IconBox 为唯一入口，底层取图标包）。名称不变，调用方无需改动。
+// 未列入的名称（scan-qr-code、scan-frame）继续走下方 Figma SVG。
+const pkgIcons = {
+  info: IconInfoCircle, location: IconLocation, plus: IconPlus, down: IconDown, up: IconUp,
+  'arrow-left': IconArrowLeft, close: IconClose, user: IconUser, car: IconCar, more: IconMore
+}
+const pkgIcon = computed(() => pkgIcons[props.name] || null)
 
 const icons = {
   scan: { viewBox: '0 0 60 60', opacity: 1, rule: '', d: 'M5 47.5V42.5C5 41.1193 6.11929 40 7.5 40C8.88071 40 10 41.1193 10 42.5V47.5C10 48.163 10.2636 48.7987 10.7324 49.2676C11.2013 49.7364 11.837 50 12.5 50H17.5C18.8807 50 20 51.1193 20 52.5C20 53.8807 18.8807 55 17.5 55H12.5C10.5109 55 8.60379 54.2093 7.19727 52.8027C5.79074 51.3962 5 49.4891 5 47.5ZM50 47.5V42.5C50 41.1193 51.1193 40 52.5 40C53.8807 40 55 41.1193 55 42.5V47.5C55 49.4891 54.2093 51.3962 52.8027 52.8027C51.3962 54.2093 49.4891 55 47.5 55H42.5C41.1193 55 40 53.8807 40 52.5C40 51.1193 41.1193 50 42.5 50H47.5C48.163 50 48.7987 49.7364 49.2676 49.2676C49.7364 48.7987 50 48.163 50 47.5ZM17.5244 40C18.9051 40 20.0244 41.1193 20.0244 42.5C20.0244 43.8807 18.9051 45 17.5244 45H17.5C16.1193 45 15 43.8807 15 42.5C15 41.1193 16.1193 40 17.5 40H17.5244ZM40 40V30C40 28.6193 41.1193 27.5 42.5 27.5C43.8807 27.5 45 28.6193 45 30V40C45 41.3261 44.4728 42.5975 43.5352 43.5352C42.5975 44.4728 41.3261 45 40 45H30C28.6193 45 27.5 43.8807 27.5 42.5C27.5 41.1193 28.6193 40 30 40H40ZM20 20V27.5H27.5V20H20ZM40 20V17.5C40 16.1193 41.1193 15 42.5 15C43.8807 15 45 16.1193 45 17.5V20C45 21.3807 43.8807 22.5 42.5 22.5C41.1193 22.5 40 21.3807 40 20ZM5 17.5V12.5C5 10.5109 5.79074 8.60379 7.19727 7.19727C8.60379 5.79074 10.5109 5 12.5 5H17.5C18.8807 5 20 6.11929 20 7.5C20 8.88071 18.8807 10 17.5 10H12.5C11.837 10 11.2013 10.2636 10.7324 10.7324C10.2636 11.2013 10 11.837 10 12.5V17.5C10 18.8807 8.88071 20 7.5 20C6.11929 20 5 18.8807 5 17.5ZM50 17.5V12.5C50 11.837 49.7364 11.2013 49.2676 10.7324C48.7987 10.2636 48.163 10 47.5 10H42.5C41.1193 10 40 8.88071 40 7.5C40 6.11929 41.1193 5 42.5 5H47.5C49.4891 5 51.3962 5.79074 52.8027 7.19727C54.2093 8.60379 55 10.5109 55 12.5V17.5C55 18.8807 53.8807 20 52.5 20C51.1193 20 50 18.8807 50 17.5ZM32.5 27.5C32.5 30.2614 30.2614 32.5 27.5 32.5H20C17.2386 32.5 15 30.2614 15 27.5V20C15 17.2386 17.2386 15 20 15H27.5C30.2614 15 32.5 17.2386 32.5 20V27.5Z' },

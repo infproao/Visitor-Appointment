@@ -87,7 +87,7 @@ function openDetail() { props.embedded ? emit('navigate', 'appointment-detail') 
 .regulations__text strong { display: block; margin-top: 8px; color: #FFFFFF; font: 600 20px/26px "PingFang SC", sans-serif; }
 /* 点击横幅后由组件库 Popup 承载的须知正文 */
 .regulations-sheet { padding: 16px; border-radius: 12px; background: #FFFFFF; }
-.regulations-sheet ol { margin: 0; padding-left: 20px; display: grid; gap: 12px; color: #4E5969; font: 400 14px/22px "PingFang SC", sans-serif; }
+.regulations-sheet ol { margin: 0; padding-left: 0; list-style: decimal inside; display: grid; gap: 12px; color: #4E5969; font: 400 14px/22px "PingFang SC", sans-serif; }
 .regulations-sheet li::marker { color: #00AAA6; }
 @media (max-width: 375px) { .home-view { width: 100%; } }
 </style>

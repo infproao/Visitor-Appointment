@@ -162,6 +162,15 @@
                   <p class="demo__hint">Figma 1687:24203「field-checkbox」319×168 = field-title 319×24 + Right 319×116。复选框复用 Checkbox.vue（size="lg" 20×20），本组件只负责标题、全选与数据编排。</p>
                 </template>
 
+                <template v-else-if="current.id === 'TopToast'">
+                  <Button label="显示消息通知" @click="toastRef && toastRef.show('已提交，请等待审核')" />
+                  <TopToast ref="toastRef" />
+                </template>
+                <template v-else-if="current.id === 'Notice'">
+                  <Notice type="info" text="最早可查询 2 周前的预约单" />
+                  <Notice type="warning" text="剩余 1 人未授权，未授权的同行人将无法入园。" />
+                  <Notice type="success" text="同行人已全部授权" />
+                </template>
                 <template v-else-if="current.id === 'Tag'">
                   <!-- 用户 2026-11-12 状态色截图：流程 tag 5 种 + 人员状态 tag 5 种 -->
                   <p class="tag-group-title">流程 tag</p>
@@ -306,6 +315,9 @@
 </template>
 
 <script setup>
+import TopToast from './components/figma/TopToast.vue'
+import Notice from './components/figma/Notice.vue'
+const toastRef = ref(null)
 import { computed, ref, shallowRef } from 'vue'
 import SpecialPagesPreview from './pages/SpecialPagesPreview.vue'
 import Steps from './components/figma/Steps.vue'
@@ -380,6 +392,8 @@ const groups = [
       { id: 'CollapseItem', name: '折叠项', node: '1722:27223 / 1688:24312 · collapse-item 343×370', note: 'header 343×40 + body slot；标题行可点击折叠，长标题换行；与审批记录的业务分组折叠互不冲突', at: '——模板—— > 通用组件 > collapse-item' },
       { id: 'FieldCheckbox', name: '字段复选组', node: '1687:24203 · field-checkbox 319×168', note: 'field-title + 复选组 + 全选；复选框复用 Checkbox.vue（size="lg"），不自绘勾选框', at: '——模板—— > 通用组件 > field-checkbox' },
       { id: 'Tag', name: '状态标签', node: '1623:15312 / 1623:20316', note: 'tag / tag-fill 两组', at: '——模板—— > 通用组件 > tag' },
+      { id: 'TopToast', name: '消息通知 · 轻提示', node: '用户 2026-12-01 截图（轻提示）', note: '白底卡片 + 绿色对勾，约 2 秒自动消失，不可点击；顶部 150px 居中；通过 ref.show(text) 调用', at: '——模板—— > 通用组件 > 消息通知' },
+      { id: 'Notice', name: '提示条 Notice', node: '用户 2026-12-03 截图（预约记录页提示条 / 同行人授权进度）', note: 'info 蓝色（带 info 图标）/ warning 红字 / success 绿色；圆角 12；文案换行不截断；右侧信息用 #extra 插槽', at: '——模板—— > 通用组件 > 提示条' },
       { id: 'Tabs', name: '页签', node: '1623:20291 · tabs-line 343×42', note: '审批内容 / 审批记录；full / height / background 三个 prop 供页面表达尺寸与底色', at: '——模板—— > 通用组件 > tabs-line' },
       { id: 'SelectList', name: '列表选择', node: '1721:27132 · Select List 343×156', note: '单选列表行与选中态', at: '——模板—— > 通用组件 > Select List' },
       { id: 'Uploader', name: '图片上传', node: '1686:20447 · field-upload 311×132', note: 'Vant 仅提供上传行为', at: '——模板—— > 通用组件 > field-upload' },

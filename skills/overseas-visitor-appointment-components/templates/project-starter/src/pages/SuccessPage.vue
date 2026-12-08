@@ -62,7 +62,7 @@ function viewRegulations() { showRegulations.value = true }
 .summary__regulations { justify-self: center; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: 0; border-radius: 4px; color: #00AAA6; background: transparent; font: 400 14px/22px "PingFang SC", sans-serif; cursor: pointer; }
 .summary__regulations svg { display: block; }
 .regulations-sheet { padding: 16px; border-radius: 12px; background: #FFFFFF; }
-.regulations-sheet ol { margin: 0; padding-left: 20px; display: grid; gap: 12px; color: #4E5969; font: 400 14px/22px "PingFang SC", sans-serif; }
+.regulations-sheet ol { margin: 0; padding-left: 0; list-style: decimal inside; display: grid; gap: 12px; color: #4E5969; font: 400 14px/22px "PingFang SC", sans-serif; }
 .regulations-sheet li::marker { color: #00AAA6; }
 @media (max-width: 375px) { .success-page { width: 100%; } }
 </style>
