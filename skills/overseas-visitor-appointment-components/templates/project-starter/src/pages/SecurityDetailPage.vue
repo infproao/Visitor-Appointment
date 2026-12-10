@@ -53,7 +53,9 @@
     </section>
 
     <!-- 凭证入口：凭证管理走独立路由；发放凭证是叠在详情之上的底部弹层（回收弹层本轮未沉淀） -->
-    <div v-if="appt" class="sd-actions">
+    <!-- 发放凭证弹层打开期间隐藏背景底栏：弹层遮罩裁剪在手机画布内，而底栏是相对视口的 fixed，
+         画布未占满视口高度时底栏底部会落到画布外被遮罩漏盖；模态遮挡下背景操作条本就不可见，直接不渲染。 -->
+    <div v-if="appt && panel !== 'issue'" class="sd-actions">
       <Button label="凭证管理" tone="teal" form="outline" @click="toManage" />
       <Button label="发放凭证" tone="teal" form="solid" @click="toIssue" />
     </div>
