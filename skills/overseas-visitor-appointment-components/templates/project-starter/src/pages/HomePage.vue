@@ -66,7 +66,7 @@ function openDetail() { props.embedded ? emit('navigate', 'appointment-detail') 
    box 88..140 → 0..52（paddingTop 20，header 文字 24/32 落在 20..52）
    main 140 → 52（paddingTop 16），slider/card 顶 = 156 → 68
    故标题文字底 52 → 白卡顶 68，间距 16px（此前 -32px 负 margin 让卡片贴住标题）。 */
-.home-view { width: 375px; min-height: 812px; margin: 0 auto; overflow: hidden; color: #1D2129; background: #F2F3F5 url('../assets/bg-image-2.svg') center top / 375px 486px no-repeat; }
+.home-view { width: 100%; max-width: 375px; min-height: 812px; margin: 0 auto; overflow: hidden; color: #1D2129; background: #F2F3F5 url('../assets/bg-image-2.svg') center top / 375px 486px no-repeat; }
 .home-header { height: 52px; padding: 20px 16px 0; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: space-between; background: transparent; }
 .home-header h1 { margin: 0; color: #1D2129; font: 600 24px/32px "PingFang SC", sans-serif; }
 .home-card { position: relative; z-index: 1; margin: 16px 16px 0; padding: 20px 16px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF; display: grid; gap: 16px; box-shadow: 0 4px 16px rgba(29,33,41,.08); }
@@ -87,7 +87,6 @@ function openDetail() { props.embedded ? emit('navigate', 'appointment-detail') 
 .regulations__text strong { display: block; margin-top: 8px; color: #FFFFFF; font: 600 20px/26px "PingFang SC", sans-serif; }
 /* 点击横幅后由组件库 Popup 承载的须知正文 */
 .regulations-sheet { padding: 16px; border-radius: 12px; background: #FFFFFF; }
-.regulations-sheet ol { margin: 0; padding-left: 0; list-style: decimal inside; display: grid; gap: 12px; color: #4E5969; font: 400 14px/22px "PingFang SC", sans-serif; }
+.regulations-sheet ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; color: #4E5969; font: 400 14px/22px "PingFang SC", sans-serif; }
 .regulations-sheet li::marker { color: #00AAA6; }
-@media (max-width: 375px) { .home-view { width: 100%; } }
 </style>

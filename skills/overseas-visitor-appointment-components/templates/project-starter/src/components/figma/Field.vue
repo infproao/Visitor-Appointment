@@ -112,6 +112,8 @@ const showCount = computed(() => props.textarea && !!props.maxlength)
 .figma-field--disabled .figma-field__title, .figma-field--disabled input::placeholder { color: #C9CDD4; }
 /* 聚焦态只显示一条聚焦线 #00AAA6；非聚焦态底部 border 仍为 #F2F3F5。 */
 .figma-field--focus { box-shadow: inset 0 -1px 0 #00AAA6; }
+/* 卡片里最后一个字段不画底部分隔线(聚焦 / 报错时的高亮线保留) */
+.figma-field:last-child:not(.figma-field--focus):not(.figma-field--error) { box-shadow: none; }
 .figma-field__arrow { flex: 0 0 16px; width: 16px; height: 16px; }
 .figma-field--disabled .figma-field__arrow { opacity: .4; }
 .figma-field__phone { width: 100%; display: flex; align-items: center; gap: 8px; }

@@ -40,7 +40,7 @@ const EXTERNAL = Boolean(targetArg)
 const walk = (dir, exts, out = []) => {
   if (!fs.existsSync(dir)) return out
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (['node_modules', 'dist', '.git', 'scripts', 'public'].includes(e.name) || e.name.startsWith('.')) continue
+    if (['node_modules', '.git', 'scripts', 'public'].includes(e.name) || e.name.startsWith('.') || /^dist(-.*)?$/.test(e.name)) continue
     const p = path.join(dir, e.name)
     if (e.isDirectory()) walk(p, exts, out)
     else if (exts.some((x) => e.name.endsWith(x))) out.push(p)

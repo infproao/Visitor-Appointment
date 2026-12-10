@@ -43,35 +43,39 @@
           <Field label="备注" model-value="需携带样品进入厂区，请协助安排会议室。" state="readonly" />
         </article>
 
-        <UserCard state="detail" :members="people" count="10" full :padding="16" @more="showMore = true" />
-        <VehicleCard state="detail" :plates="cars" count="2" full :padding="16" @more="showMore = true" />
+        <!-- 「更多」同行人/车辆:UserCard、VehicleCard 自带一层人员/车辆列表弹层,页面不再重复套一层(2026-11-30 用户:只有一层弹窗) -->
+        <UserCard state="detail" :members="people" count="10" full :padding="16" />
+        <VehicleCard state="detail" :plates="cars" count="2" full :padding="16" />
       </template>
 
       <ApprovalRecord v-else-if="currentTab === tabs[1]" :groups="approvalGroups" />
       <ApprovalTimeline v-else :items="flowItems" :people="people" />
     </section>
 
-    <!-- 人员 / 车辆「更多」用底部抽屉查看全部，复用组件库 Popup + SelectList 列表 -->
-    <Popup v-model:show="showMore" title="入园人员">
-      <SelectList :options="moreOptions" padded />
-    </Popup>
+    <!-- 凭证入口：凭证管理走独立路由；发放凭证是叠在详情之上的底部弹层（回收弹层本轮未沉淀） -->
+    <div v-if="appt" class="sd-actions">
+      <Button label="凭证管理" tone="teal" form="outline" @click="toManage" />
+      <Button label="发放凭证" tone="teal" form="solid" @click="toIssue" />
+    </div>
+    <CredentialIssuePage v-if="panel === 'issue' && appt" :number="appt.number" @close="closePanel" />
   </main>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ApprovalRecord from '../components/figma/ApprovalRecord.vue'
 import ApprovalTimeline from '../components/figma/ApprovalTimeline.vue'
+import Button from '../components/figma/Button.vue'
 import Field from '../components/figma/Field.vue'
 import InlineInput from '../components/figma/InlineInput.vue'
-import Popup from '../components/figma/Popup.vue'
 import SecurityHeader from '../components/figma/SecurityHeader.vue'
-import SelectList from '../components/figma/SelectList.vue'
 import Tabs from '../components/figma/Tabs.vue'
 import Tag from '../components/figma/Tag.vue'
 import UserCard from '../components/figma/UserCard.vue'
 import VehicleCard from '../components/figma/VehicleCard.vue'
+import CredentialIssuePage from './CredentialIssuePage.vue'
+import { findAppointment } from '../mock/data.js'
 
 const props = defineProps({ embedded: Boolean })
 const emit = defineEmits(['back'])
@@ -80,9 +84,20 @@ const router = useRouter()
 // 用户 2026-11-15「安保端出入登记的详情是安保端详情」：从出入登记列表点进来时用 query 带本条的
 // 标题 / 状态 / 编号，页头按真实记录渲染；直接打开模板页（无 query）仍回落到设计稿文案。
 const route = useRoute()
-const headTitle = computed(() => route.query.title || '张三等7月29日因商务洽谈来访显示事业部')
-const headStatus = computed(() => route.query.status || '已通过')
-const headNumber = computed(() => route.query.number || 'VS20250728001')
+// 2026-11-30（PRD 5 扫码快速查验）：按预约单号 no 取 mock 预约单；缺省落到一条今日已通过的演示单。
+const appt = computed(() => findAppointment(route.query.no || 'VS20260301001'))
+const headTitle = computed(() => appt.value ? appt.value.title : (route.query.title || '张三等7月29日因商务洽谈来访显示事业部'))
+const headStatus = computed(() => appt.value ? appt.value.statusLabel : (route.query.status || '已通过'))
+const headNumber = computed(() => appt.value ? appt.value.number : (route.query.number || 'VS20260301001'))
+
+// 凭证发放 / 管理入口：发放是叠在详情之上的底部弹层；凭证管理走独立路由 /security/cards。
+// 回收凭证弹层本轮未沉淀，不在此挂载。
+const panel = ref('') // '' | 'issue'
+function toIssue() { if (appt.value) panel.value = 'issue' }
+function closePanel() { panel.value = '' }
+function toManage() { if (appt.value) router.push({ path: '/security/cards', query: { no: appt.value.number } }) }
+// 从 /security/issue 带参跳回详情时,按 query.panel 打开发放弹层
+onMounted(() => { if (route.query.panel === 'issue') panel.value = 'issue' })
 
 function goHome() {
   if (props.embedded) emit('back')
@@ -103,8 +118,6 @@ const cars = [
   { id: 'v1', plate: '39A-12345' },
   { id: 'v2', plate: '39A-67890' }
 ]
-const showMore = ref(false)
-const moreOptions = people.map(item => item.name)
 
 const approvalGroups = [
   { id: 'direct', title: '直属领导审批', records: [{ id: 'a1', approver: { name: '张三' }, status: 'pending', statusLabel: '提交', handledAt: '2026-07-28 10:00' }] },
@@ -119,7 +132,7 @@ const flowItems = [
 </script>
 
 <style scoped>
-.security-detail { width: 375px; min-height: 812px; margin: 0 auto; overflow: hidden; background: #F2F3F5; }
+.security-detail { width: 100%; max-width: 375px; min-height: 812px; margin: 0 auto; overflow: hidden; background: #F2F3F5; }
 /* page-header 375×142 = 12 + 118 + 12；Container gap 8（标题 56 / 状态行 24 / 编号 22） */
 .sd-head { padding: 12px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; box-shadow: inset 0 -1px 0 #E5E6EB; }
 .sd-head__title { margin: 0; color: #101828; font: 600 20px/28px "PingFang SC", sans-serif; }
@@ -133,5 +146,8 @@ const flowItems = [
 .sd-card h2 { margin: 0 0 12px; color: #1D2129; font: 600 16px/24px "PingFang SC", sans-serif; }
 .sd-card :deep(.figma-field) { width: 100%; }
 /* UserCard / VehicleCard 的满宽与内边距由组件 full / padding prop 表达 */
-@media (max-width: 375px) { .security-detail { width: 100%; } }
+/* 底部凭证动作栏：左右 16 / 上下 8，固定画布底；内容区底部留 72（底栏 60 + 间距 12） */
+.sd-body { padding-bottom: 72px; }
+.sd-actions { position: fixed; left: 50%; bottom: 0; z-index: 5; width: 375px; max-width: 100%; padding: 8px 16px; box-sizing: border-box; display: flex; gap: 12px; transform: translateX(-50%); background: #FFFFFF; box-shadow: 0 -1px 0 #E5E6EB; }
+.sd-actions > :not(.sd-more) { flex: 1; }
 </style>

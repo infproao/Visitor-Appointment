@@ -47,12 +47,12 @@
       <section v-else class="pass-card">
         <div class="pass-card__head">
           <Tag label="待入园" status="info" />
-          <strong>仅 {{ passRecord.date }} 当日有效</strong>
         </div>
         <h3>{{ passRecord.park }}</h3>
         <p class="pass-card__addr">456新塘，Đồng Nai省，越南 810000</p>
         <div class="pass-card__qr"><QRCode :size="180" /></div>
         <p class="pass-card__number">预约编号：{{ passRecord.number }}</p>
+        <p class="pass-card__valid">仅 {{ passRecord.date }} 当日有效</p>
         <button class="pass-card__more" type="button" @click="toast = '查看完整凭证信息'">查看更多</button>
       </section>
     </Popup>
@@ -148,7 +148,7 @@ const records = [
 </script>
 
 <style scoped>
-.record-page { position: relative; width: 375px; min-height: 812px; margin: 0 auto; overflow: hidden; background: #F2F3F5; }
+.record-page { position: relative; width: 100%; max-width: 375px; min-height: 812px; margin: 0 auto; overflow: hidden; background: #F2F3F5; }
 .record-page__header { height: 52px; padding: 12px 16px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; }
 .record-page__back { width: 16px; height: 16px; padding: 0; border: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; cursor: pointer; }
 .record-page__header h1 { margin: 0; color: #1D2129; font: 600 20px/28px "PingFang SC", sans-serif; }
@@ -156,18 +156,17 @@ const records = [
 .record-page__list { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
 .record-page__list :deep(.registration-card) { width: 100%; }
 /* 查看通行凭证弹层（图3）：第一段是校验表单（Field 自带必填 * / ? / 红字报错），
-   第二段是凭证卡：白卡 + 待入园蓝标 + 「仅 X 当日有效」+ 园区 / 地址 + 二维码 + 编号 + 查看更多 */
+   第二段是凭证卡：白卡 + 待入园蓝标 + 园区 / 地址 + 二维码 + 编号 + 当日有效 + 查看更多 */
 .pass-form__card { padding: 16px; display: grid; gap: 8px; border-radius: 12px; background: #FFFFFF; }
 .pass-form__actions { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pass-card { padding: 16px; box-sizing: border-box; border-radius: 12px; background: #FFFFFF; text-align: center; }
 .pass-card__head { display: flex; align-items: center; gap: 8px; }
-.pass-card__head strong { color: #00AAA6; font: 400 14px/22px "PingFang SC", sans-serif; }
 .pass-card h3 { margin: 12px 0 0; color: #1D2129; font: 600 16px/24px "PingFang SC", sans-serif; }
 .pass-card__addr { margin: 4px 0 0; color: #86909C; font: 400 12px/18px "PingFang SC", sans-serif; overflow-wrap: anywhere; word-break: break-word; }
 .pass-card__qr { margin-top: 16px; display: flex; justify-content: center; }
 .pass-card__number { margin: 16px 0 0; color: #86909C; font: 400 14px/22px "PingFang SC", sans-serif; }
+.pass-card__valid { margin: 4px 0 0; color: #00AAA6; font: 400 14px/22px "PingFang SC", sans-serif; }
 .pass-card__more { width: 100%; margin-top: 16px; padding: 12px 0 0; border: 0; border-top: 1px solid #F2F3F5; color: #00AAA6; background: transparent; font: 400 14px/22px "PingFang SC", sans-serif; cursor: pointer; }
 /* 失效提示：固定在 375 画布底部上方，页面滚动后仍可见 */
 .record-page__toast { position: fixed; left: 50%; bottom: 80px; z-index: 2000; max-width: 300px; padding: 10px 16px; border-radius: 8px; color: #FFFFFF; background: rgba(29, 33, 41, .88); font: 400 14px/22px "PingFang SC", sans-serif; transform: translateX(-50%); }
-@media (max-width: 375px) { .record-page { width: 100%; } }
 </style>

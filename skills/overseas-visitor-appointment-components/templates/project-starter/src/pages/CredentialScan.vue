@@ -31,8 +31,7 @@ function onPick(option) {
 }
 </script>
 <style scoped>
-.cred-scan { width: 375px; margin: 0 auto; }
+.cred-scan { width: 100%; max-width: 375px; margin: 0 auto; }
 /* 铺满视口高度,底部「模拟扫码(演示用)」按钮始终可见 */
 .cred-scan :deep(.figma-scan-frame) { height: 100vh; height: 100dvh; min-height: 0; }
-@media (max-width: 375px) { .cred-scan { width: 100%; } }
 </style>

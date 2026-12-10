@@ -2,7 +2,8 @@
   <label class="figma-checkbox" :class="[`figma-checkbox--${size}`, { 'figma-checkbox--disabled': disabled }]">
     <input class="hidden" type="checkbox" :checked="modelValue" :disabled="disabled" @change="emit('update:modelValue', $event.target.checked)" />
     <span class="box" :class="{ checked: modelValue }">{{ modelValue ? '✓' : '' }}</span>
-    <span><slot /></span>
+    <!-- S-10：无文字时不渲染占位 span，避免空 span 保留 8px gap 把勾选框内缩 8px（全选行勾选框对不齐的根因） -->
+    <span v-if="$slots.default"><slot /></span>
   </label>
 </template>
 

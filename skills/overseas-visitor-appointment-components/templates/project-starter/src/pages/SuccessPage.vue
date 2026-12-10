@@ -51,7 +51,7 @@ function viewRegulations() { showRegulations.value = true }
 </script>
 
 <style scoped>
-.success-page { width: 375px; min-height: 812px; margin: 0 auto; padding: 45px 16px 32px; box-sizing: border-box; color: #1D2129; background: #F2F3F5 url('../assets/bg-image-2.svg') center top / 375px 486px no-repeat; }
+.success-page { width: 100%; max-width: 375px; min-height: 812px; margin: 0 auto; padding: 45px 16px 32px; box-sizing: border-box; color: #1D2129; background: #F2F3F5 url('../assets/bg-image-2.svg') center top / 375px 486px no-repeat; }
 .success-card { padding: 40px 24px 24px; border-radius: 12px; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px; }
 .success-icon { display: block; width: 80px; height: 80px; margin: 0 auto; }
 .success-icon svg { display: block; }
@@ -62,7 +62,6 @@ function viewRegulations() { showRegulations.value = true }
 .summary__regulations { justify-self: center; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: 0; border-radius: 4px; color: #00AAA6; background: transparent; font: 400 14px/22px "PingFang SC", sans-serif; cursor: pointer; }
 .summary__regulations svg { display: block; }
 .regulations-sheet { padding: 16px; border-radius: 12px; background: #FFFFFF; }
-.regulations-sheet ol { margin: 0; padding-left: 0; list-style: decimal inside; display: grid; gap: 12px; color: #4E5969; font: 400 14px/22px "PingFang SC", sans-serif; }
+.regulations-sheet ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; color: #4E5969; font: 400 14px/22px "PingFang SC", sans-serif; }
 .regulations-sheet li::marker { color: #00AAA6; }
-@media (max-width: 375px) { .success-page { width: 100%; } }
 </style>

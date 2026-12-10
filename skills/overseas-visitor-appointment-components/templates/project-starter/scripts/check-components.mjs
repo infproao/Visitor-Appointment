@@ -45,7 +45,8 @@ const read = (p) => {
 const walk = (dir, exts, out = []) => {
   if (!fs.existsSync(dir)) return out
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (e.name === 'node_modules' || e.name === 'dist' || e.name === '.git' || e.name.startsWith('.')) continue
+    // 跳过依赖、git 与所有构建产物目录（dist / dist-single / dist-*），避免把内联整包代码当成页面自绘结构误报
+    if (e.name === 'node_modules' || e.name === '.git' || e.name.startsWith('.') || /^dist(-.*)?$/.test(e.name)) continue
     const p = path.join(dir, e.name)
     if (e.isDirectory()) walk(p, exts, out)
     else if (exts.some((x) => e.name.endsWith(x))) out.push(p)
@@ -257,6 +258,61 @@ const listCard = read(path.join(compDir, 'ListCard.vue'))
 if (listCard) {
   const ok = /addIcon\s*:\s*Boolean/.test(listCard) && !/addIcon\s*:\s*\{\s*type:\s*Boolean[^}]*default:\s*true/.test(listCard)
   add(ok ? 'PASS' : 'WARN', 'G7 组件交互', ok ? 'ListCard 添加按钮默认无加号（按用户空态截图）' : 'ListCard addIcon 默认值需确认')
+}
+
+// ── G8 页面根容器宽度（S-04） ──────────────────────────────────────────────
+// 业务页面根容器必须 width:100% + max-width:375px；禁止只写死 width:375px。
+// 缩略图预览容器（SpecialPagesPreview）与画廊手机画布是 375 基准容器，豁免。
+const fixedWidthPages = []
+for (const b of bodies) {
+  if (/SpecialPagesPreview\.vue$/.test(b.file)) continue
+  const ruleRe = /([^{}]+)\{([^{}]*)\}/g
+  let m
+  while ((m = ruleRe.exec(b.raw)) !== null) {
+    const selector = m[1]
+    const decl = m[2]
+    if (!/width\s*:\s*375px/.test(decl) || /max-width\s*:\s*375px/.test(decl)) continue
+    // 豁免:固定/绝对定位的底栏、弹层容器;以及已带 max-width:100% 的自适应居中规则(宽屏不被拉宽)
+    if (/position\s*:\s*(fixed|absolute|sticky)/.test(decl) || /max-width\s*:\s*100%/.test(decl)) continue
+    fixedWidthPages.push(`${b.file}: ${selector.trim().slice(-40)} { width: 375px }`)
+  }
+}
+if (fixedWidthPages.length) {
+  add('WARN', 'G8 页面宽度', `发现 ${fixedWidthPages.length} 处页面根容器写死 375px，建议改 width:100% + max-width:375px`, fixedWidthPages.slice(0, 5).join(' | '))
+} else {
+  add('PASS', 'G8 页面宽度', '页面根容器宽度自适应（100% / max-width 375px）')
+}
+
+// ── G9 位图素材来源（P6 / 结果级约束 9） ────────────────────────────────────
+// 位图（取景框 / 二维码 / 空态插画 / banner / 照片）必须引用用户提供并放入 src/assets 的原图；
+// 禁止文件名带 placeholder 的占位图、禁止 CSS 拼角 / SVG 重画取景框、禁止外链图片。
+const allVueSrc = allVue.map((f) => ({ file: rel(f), src: stripComments(read(f) || '') }))
+const placeholderImgs = []
+const selfDrawnFrame = []
+const externalImgs = []
+// 自绘取景框只判页面/产物：组件库 ScanFrame 是合法的取景框实现，内部四角 / 扫描线不属页面自绘。
+const frameRe = /(corner|scan__line|scan-line|scan-corner)/i
+for (const v of allVueSrc) {
+  if (/placeholder\.(png|jpe?g|svg|webp)/i.test(v.src)) placeholderImgs.push(v.file)
+  if (/<img[^>]+src=["']https?:\/\//i.test(v.src)) externalImgs.push(v.file)
+}
+for (const b of bodies) {
+  if (frameRe.test(b.src)) selfDrawnFrame.push(b.file)
+}
+if (placeholderImgs.length) {
+  add('FAIL', 'G9 素材来源', `发现 ${placeholderImgs.length} 处引用 placeholder 占位图，必须换用户原图（assets 下）`, placeholderImgs.slice(0, 5).join(', '))
+} else {
+  add('PASS', 'G9 素材来源', '无 placeholder 占位图引用')
+}
+if (selfDrawnFrame.length) {
+  add('FAIL', 'G9 素材来源', `发现 ${selfDrawnFrame.length} 处自绘取景框（角标 / 扫描线），应复用 ScanIllustration（SQ.png）`, selfDrawnFrame.slice(0, 5).join(', '))
+} else {
+  add('PASS', 'G9 素材来源', '无 CSS 自绘扫码取景框')
+}
+if (externalImgs.length) {
+  add('WARN', 'G9 素材来源', `发现 ${externalImgs.length} 处外链图片，应下载进 src/assets 本地引用`, externalImgs.slice(0, 5).join(', '))
+} else {
+  add('PASS', 'G9 素材来源', '图片均为本地 assets 引用')
 }
 
 // ── 汇总输出 ────────────────────────────────────────────────────────────────

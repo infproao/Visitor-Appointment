@@ -33,7 +33,7 @@
 
       <footer class="sidebar__footer">
         <p>Figma 文件 <code>JRpDmIIybR17xUVA8s9sK4</code></p>
-        <p>已注册组件 32 个 · 可用于页面与模板搭建</p>
+        <p>已注册组件 34 个 · 可用于页面与模板搭建</p>
       </footer>
     </aside>
 
@@ -162,15 +162,6 @@
                   <p class="demo__hint">Figma 1687:24203「field-checkbox」319×168 = field-title 319×24 + Right 319×116。复选框复用 Checkbox.vue（size="lg" 20×20），本组件只负责标题、全选与数据编排。</p>
                 </template>
 
-                <template v-else-if="current.id === 'TopToast'">
-                  <Button label="显示消息通知" @click="toastRef && toastRef.show('已提交，请等待审核')" />
-                  <TopToast ref="toastRef" />
-                </template>
-                <template v-else-if="current.id === 'Notice'">
-                  <Notice type="info" text="最早可查询 2 周前的预约单" />
-                  <Notice type="warning" text="剩余 1 人未授权，未授权的同行人将无法入园。" />
-                  <Notice type="success" text="同行人已全部授权" />
-                </template>
                 <template v-else-if="current.id === 'Tag'">
                   <!-- 用户 2026-11-12 状态色截图：流程 tag 5 种 + 人员状态 tag 5 种 -->
                   <p class="tag-group-title">流程 tag</p>
@@ -191,6 +182,22 @@
                 <template v-else-if="current.id === 'SelectList'"><SelectList v-model="selectValue" :options="selectOptions" /></template>
                 <template v-else-if="current.id === 'Uploader'"><Uploader label="本人照片上传" required hint="支持拍照或相册上传" /></template>
                 <template v-else-if="current.id === 'EmptyState'"><EmptyState title="暂无预约记录" /></template>
+                <template v-else-if="current.id === 'Notice'">
+                  <p class="demo__state">info · 蓝色提示</p>
+                  <Notice type="info" text="仅展示最近 14 天的预约单" />
+                  <p class="demo__state">warning · 红字未完成</p>
+                  <Notice type="warning" text="剩余 2 人未授权，未授权的同行人将无法入园。" />
+                  <p class="demo__state">success · 绿色完成</p>
+                  <Notice type="success" text="同行人已全部授权" />
+                  <p class="demo__state">orange · 橙色分享提醒</p>
+                  <Notice type="orange" text="请及时分享给同行人，同行人需在入园前完成填写授权。" />
+                  <p class="demo__hint">圆角统一 12px；文案可换行不省略；右侧附加信息用 #extra 插槽（如「已授权 x / y」+ 小眼睛）。</p>
+                </template>
+                <template v-else-if="current.id === 'MoreButton'">
+                  <p class="demo__state">默认 · 三点图标在上、「更多」文字在下</p>
+                  <div class="demo__row"><MoreButton @more="lastAction = '更多'" /></div>
+                  <p class="demo__hint">无边框次要入口；图标与文字统一 #4E5969；图标走 IconBox more（IconMore），不自绘三点。主操作仍用 Button。</p>
+                </template>
                 <template v-else-if="current.id === 'Search'">
                   <p class="demo__state">不带下拉 · 32 高 / r17（搜索园区精确到门 1822:38312）</p>
                   <Search v-model="searchValue" placeholder="请输入搜索关键词" />
@@ -315,9 +322,6 @@
 </template>
 
 <script setup>
-import TopToast from './components/figma/TopToast.vue'
-import Notice from './components/figma/Notice.vue'
-const toastRef = ref(null)
 import { computed, ref, shallowRef } from 'vue'
 import SpecialPagesPreview from './pages/SpecialPagesPreview.vue'
 import Steps from './components/figma/Steps.vue'
@@ -337,6 +341,8 @@ import CardVariants from './components/figma/CardVariants.vue'
 import AppointmentRecordCard from './components/figma/AppointmentRecordCard.vue'
 import Uploader from './components/figma/Uploader.vue'
 import EmptyState from './components/figma/EmptyState.vue'
+import Notice from './components/figma/Notice.vue'
+import MoreButton from './components/figma/MoreButton.vue'
 import QRCode from './components/figma/QRCode.vue'
 import LanguagePopup from './components/figma/LanguagePopup.vue'
 import Popup from './components/figma/Popup.vue'
@@ -392,16 +398,16 @@ const groups = [
       { id: 'CollapseItem', name: '折叠项', node: '1722:27223 / 1688:24312 · collapse-item 343×370', note: 'header 343×40 + body slot；标题行可点击折叠，长标题换行；与审批记录的业务分组折叠互不冲突', at: '——模板—— > 通用组件 > collapse-item' },
       { id: 'FieldCheckbox', name: '字段复选组', node: '1687:24203 · field-checkbox 319×168', note: 'field-title + 复选组 + 全选；复选框复用 Checkbox.vue（size="lg"），不自绘勾选框', at: '——模板—— > 通用组件 > field-checkbox' },
       { id: 'Tag', name: '状态标签', node: '1623:15312 / 1623:20316', note: 'tag / tag-fill 两组', at: '——模板—— > 通用组件 > tag' },
-      { id: 'TopToast', name: '消息通知 · 轻提示', node: '用户 2026-12-01 截图（轻提示）', note: '白底卡片 + 绿色对勾，约 2 秒自动消失，不可点击；顶部 150px 居中；通过 ref.show(text) 调用', at: '——模板—— > 通用组件 > 消息通知' },
-      { id: 'Notice', name: '提示条 Notice', node: '用户 2026-12-03 截图（预约记录页提示条 / 同行人授权进度）', note: 'info 蓝色（带 info 图标）/ warning 红字 / success 绿色；圆角 12；文案换行不截断；右侧信息用 #extra 插槽', at: '——模板—— > 通用组件 > 提示条' },
       { id: 'Tabs', name: '页签', node: '1623:20291 · tabs-line 343×42', note: '审批内容 / 审批记录；full / height / background 三个 prop 供页面表达尺寸与底色', at: '——模板—— > 通用组件 > tabs-line' },
       { id: 'SelectList', name: '列表选择', node: '1721:27132 · Select List 343×156', note: '单选列表行与选中态', at: '——模板—— > 通用组件 > Select List' },
       { id: 'Uploader', name: '图片上传', node: '1686:20447 · field-upload 311×132', note: 'Vant 仅提供上传行为', at: '——模板—— > 通用组件 > field-upload' },
       { id: 'EmptyState', name: '空状态', node: '1723:28234 · 311×316', note: '使用本地 no-data 资源', at: '——模板—— > 通用组件 > 空状态' },
+      { id: 'Notice', name: '提示条', node: '预约记录页提示条 / 同行人授权进度 / 分享弹层顶部提醒', note: '圆角 12px；info #E8F3FF、warning #F7F8FA+#F53F3F、success #E8FFEA+#00B42A、orange #FFF7E8+#FF7D00；文案换行不省略，#extra 插槽放右侧附加信息', at: '组合演示 · 提示条' },
+      { id: 'MoreButton', name: '更多轻按钮', node: '安保端详情 / 卡片头部次要入口（S-02）', note: '无边框；三点图标（IconBox more）在上、「更多」文字在下，图标与文字 #4E5969；emit more；主操作仍用 Button', at: '组合演示 · 更多入口' },
       { id: 'Search', name: '搜索框', node: '整合页面 > 泰国 > 搜索园区精确到门 1822:38312 / 安保端-搜索页 1035:8201 / 用户 2026-11-13 扫码截图', note: '两种样式按 #prefix 自动切换：不带下拉 32 高 r17、带前置下拉 40 高 r4；scan prop 增加右侧扫码入口（IconBox scan-qr-code）；trigger = input / debounce / enter，回车始终兜底、输入法组合期间不误发', at: '整合页面 > 泰国 > 搜索园区精确到门 / 安保端 > 搜索页' },
       { id: 'Dropdown', name: '下拉选择', node: '安保端 · 访客出入登记筛选（宽 80px，最多 5 字超出省略）', note: '触发器 + Popup 底部抽屉选项列表；触发文案超宽省略', at: '安保端 > 访客出入登记 > 筛选' },
       { id: 'Cascader', name: '级联选择', node: '整合页面 > 泰国 > 选择园区 1822:36720 / 搜索园区精确到门 1822:38307', note: '园区 → 门两级；handle + 32 高搜索框 + 44 高层级 tab（无分割线）+ 列表，选中末级回填', at: '整合页面 > 泰国 > 选择园区 / 搜索园区精确到门' },
-      { id: 'QRCode', name: '二维码 scan-qr-code', node: '整合页面 > 首页 > scan-qr-code 1747:24918（Arco IconBox 图标）', note: '扫码图标统一由 IconBox 的 scan-qr-code 承载；二维码图片为本地占位资源，假码仅展示用、最小 160', pendingNote: '所用资源是否即 qr-placeholder.png 待确认', at: '整合页面 > 首页 > scan-qr-code' },
+      { id: 'QRCode', name: '二维码 scan-qr-code', node: '整合页面 > 首页 > scan-qr-code 1747:24918（Arco IconBox 图标）', note: '扫码图标统一由 IconBox 的 scan-qr-code 承载；二维码图片用用户素材 SCQ.png（assets/qr-code.png），假码仅展示；size 出方形，src/width/height 支持自定义与非方形（S-07）', at: '整合页面 > 首页 > scan-qr-code' },
       { id: 'ContentRow', name: '列表内容行', node: '1686:23205 · content 343×44（主组件 36:3918）', note: '国旗 + 国家名 + 区号 + 勾选；已从 Figma 导出截图核对', at: '——模板—— > 通用组件 > content' },
       { id: 'InlineInput', name: '行内状态标签', node: '1893:20270 · input 62×22（主组件 13:8238）', note: '绿色胶囊 + 白字 + 前后图标；视觉是状态标签，名称沿用 Figma 节点名', at: '——模板—— > 业务组件 > input' }
     ]

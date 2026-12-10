@@ -14,11 +14,11 @@
         <span class="sheet__handle" aria-hidden="true"></span>
         <div class="pass">
           <span class="pass__tag">待入园</span>
-          <h2>仅 2026年04月09日 当日有效</h2>
           <strong>瑞嘉工业园区</strong>
           <p>456新境， Đồng Nai省, 越南 810000</p>
           <div class="pass__qr"><QRCode :size="180" /></div>
           <small>预约编号：VS20250728001</small>
+          <p class="pass__valid">仅 2026年04月09日 当日有效</p>
           <button class="ghost-link" type="button" @click="go('appointment-detail')">查看更多</button>
         </div>
       </div>
@@ -36,13 +36,41 @@
       </div>
     </section>
 
+    <!-- 回收凭证（安保端底部弹层，静态原型：扫码回收下一张 / 标记未归还 / 已回收与绑定中列表）。
+         视觉依据目录「回收凭证.png」：顶部深灰取景区 + 底部白色弹层；白卡内扫码框、主 / 次按钮、计数与进度条，
+         弹层下半部为凭证卡号与状态标签。扫码状态机与凭证库存留待接入真实 mock，本分支只做组件组合预览。 -->
+    <section v-else-if="kind === 'recycle'" class="recycle-view">
+      <div class="recycle-sheet">
+        <header class="recycle-sheet__header">
+          <span class="sheet__handle" aria-hidden="true"></span>
+          <h2>回收凭证</h2>
+          <button type="button" aria-label="关闭" @click="notify('已关闭回收凭证')"><IconBox name="close" :size="14" color="#1D2129" /></button>
+        </header>
+        <div class="recycle-body">
+          <article class="recycle-card">
+            <h3 class="recycle-card__title">扫码回收凭证</h3>
+            <ScanIllustration />
+            <Button label="扫码回收下一张" tone="teal" form="solid" size="large" @click="notify('扫码回收下一张')" />
+            <div class="recycle-card__mark"><Button label="标记未归还（3）" tone="teal" form="outline" size="large" @click="notify('标记未归还')" /></div>
+            <p class="recycle-card__count">已回收 1 / 已发 4</p>
+            <div class="recycle-bar"><i style="width: 25%"></i></div>
+          </article>
+          <h4 class="recycle-sub">已回收 1</h4>
+          <div v-for="row in recycleRows" :key="row.key" class="recycle-row">
+            <span>{{ row.no }}</span>
+            <Tag :label="row.label" :status="row.status" />
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 安保端出入登记（2026-11-13）：原为整页设计稿切图，两个下拉 / 搜索都只是像素、无法交互。
          按本轮需求改为组件拼装：Cascader（园区 → 门）+ Dropdown（部门，走 Search #prefix）+ Search（扫码样式）
          + 模糊搜索结果列表（复用 AppointmentRecordCard）。原图仍保留在 src/assets/design-security-entry.png。 -->
     <section v-else-if="kind === 'security-entry'" class="security-live">
       <SecurityHeader title="访客出入登记" @back="notify('返回')" @close="notify('关闭')" />
       <div class="security-live__filters">
-        <Cascader v-model="securityPark" :options="securityParkOptions" />
+        <Cascader v-model="securityPark" :options="securityParkOptions" variant="title" />
         <Search v-model="securityKeyword" scan placeholder="请输入搜索关键词" @scan="notify('扫码：请对准访客凭证')" @search="securityQuery = $event">
           <template #prefix>
             <Dropdown v-model="securityDepartment" :options="securityDepartments" :trigger-width="80" popup-title="选择部门" />
@@ -114,7 +142,7 @@
         </div>
 
         <div v-else class="entry-card entry-card--plain">
-          <CollapseItem title="访客信息">
+          <CollapseItem title="访客信息" :show-icon="false">
             <Field label="入园人员" required :members="entryMembers" />
             <Uploader label="访客照片上传" required />
             <Uploader label="车辆牌照" />
@@ -371,6 +399,7 @@ import Uploader from '../components/figma/Uploader.vue'
 import UserCard from '../components/figma/UserCard.vue'
 import VehicleCard from '../components/figma/VehicleCard.vue'
 import VisitorImageCard from '../components/figma/VisitorImageCard.vue'
+import ScanIllustration from './ScanIllustration.vue'
 import { usePopupTeleport } from '../components/figma/usePopupTeleport.js'
 import emptyImage from '../assets/empty-state.png'
 
@@ -450,6 +479,14 @@ const filteredSecurityRecords = computed(() => {
     return deptOk && parkOk && gateOk && keywordOk
   })
 })
+
+// 回收凭证静态原型：已回收 1 张（绿），其余 3 张绑定中（灰），卡号沿用设计图占位 0101
+const recycleRows = [
+  { key: 'rc1', no: '0101', label: '已回收', status: 'success' },
+  { key: 'rc2', no: '0101', label: '绑定中', status: 'expired' },
+  { key: 'rc3', no: '0101', label: '绑定中', status: 'expired' },
+  { key: 'rc4', no: '0101', label: '绑定中', status: 'expired' }
+]
 
 // 用户 2026-11-15（第二轮 ⑦ / 第三轮 ⑥）：
 // · 安保端出入登记点卡 → 进「安保端详情」（模板 id security-detail / 路由 /security/detail）
@@ -629,8 +666,7 @@ function onLanguage(language) {
 
 <style scoped>
 /* ============ 外壳 ============ */
-.special-view { position: relative; width: 375px; min-height: 812px; margin: 0 auto; overflow: hidden; color: #1D2129; background: #F2F3F5; }
-@media (max-width: 375px) { .special-view { width: 100%; } }
+.special-view { position: relative; width: 100%; max-width: 375px; min-height: 812px; margin: 0 auto; overflow: hidden; color: #1D2129; background: #F2F3F5; }
 
 /* 渐变青 header（泰国同行人 ②1822:40540 / ①1822:39636 骨架相同）：
    box 88..140 → 0..52（paddingTop 20），header TEXT 24/32 落在 20..52；
@@ -643,23 +679,40 @@ function onLanguage(language) {
 .ghost-link { border: 0; padding: 0; color: #00AAA6; background: transparent; font: 400 14px/22px "PingFang SC", sans-serif; cursor: pointer; text-decoration: none; }
 
 /* ============ 凭证 / 暂无凭证：底部弹层 ============ */
-.special-view--pass, .special-view--empty-pass { background: #7F838C; }
+.special-view--pass, .special-view--empty-pass, .special-view--recycle { background: #7F838C; }
 .sheet-page { min-height: 812px; display: flex; flex-direction: column; justify-content: flex-end; }
 .sheet { background: #FFFFFF; border-radius: 20px 20px 0 0; }
 .sheet__handle { display: block; width: 36px; height: 4px; margin: 12px auto 20px; border-radius: 2px; background: #E5E6EB; }
 .pass { display: flex; flex-direction: column; align-items: center; padding: 0 24px 32px; text-align: center; }
 .pass__tag { padding: 4px 12px; border-radius: 999px; color: #00AAA6; background: #E8F8F7; font: 600 12px/20px "PingFang SC", sans-serif; }
-.pass h2 { margin: 12px 0 8px; color: #00AAA6; font: 600 16px/24px "PingFang SC", sans-serif; }
 .pass strong { font: 600 18px/26px "PingFang SC", sans-serif; }
 .pass p { margin: 4px 0 0; color: #86909C; font: 400 12px/18px "PingFang SC", sans-serif; }
 .pass__qr { margin: 8px 0 0; }
 .pass__qr :deep(.qr) { margin: 0; }
 .pass small { margin-top: 8px; color: #86909C; font: 400 12px/18px "PingFang SC", sans-serif; }
+.pass__valid { margin: 4px 0 0; color: #00AAA6; font: 400 12px/18px "PingFang SC", sans-serif; }
 .pass .ghost-link { margin-top: 16px; }
 .empty-pass { display: flex; flex-direction: column; align-items: center; padding: 24px 32px 40px; text-align: center; }
 .empty-pass img { width: 160px; height: 160px; object-fit: contain; }
 .empty-pass p { margin: 0; color: #86909C; font: 400 14px/22px "PingFang SC", sans-serif; }
 .empty-pass .ghost-link { margin-top: 20px; }
+
+/* ============ 回收凭证：底部弹层静态原型 ============ */
+.recycle-view { min-height: 812px; display: flex; flex-direction: column; justify-content: flex-end; }
+.recycle-sheet { display: flex; flex-direction: column; max-height: calc(812px - 80px); overflow: hidden; border-radius: 20px 20px 0 0; background: #F2F3F5; }
+.recycle-sheet__header { flex: 0 0 auto; position: relative; height: 36px; margin-top: 20px; padding: 0 60px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.recycle-sheet__header > .sheet__handle { position: absolute; top: -12px; left: 50%; margin: 0; transform: translateX(-50%); }
+.recycle-sheet__header h2 { margin: 0; color: #1D2129; text-align: center; font: 600 18px/24px "PingFang SC", sans-serif; }
+.recycle-sheet__header button { position: absolute; top: 0; right: 16px; width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; color: #86909C; background: #FFFFFF; cursor: pointer; }
+.recycle-body { flex: 1 1 auto; min-height: 0; padding: 8px 16px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.recycle-card { padding: 16px; box-sizing: border-box; border-radius: 12px; background: #FFFFFF; }
+.recycle-card__title { margin: 0; color: #1D2129; font: 600 16px/24px "PingFang SC", sans-serif; }
+.recycle-card__mark { margin-top: 12px; }
+.recycle-card__count { margin: 12px 0 0; color: #86909C; font: 400 14px/22px "PingFang SC", sans-serif; }
+.recycle-bar { height: 8px; margin-top: 8px; border-radius: 4px; background: #F2F3F5; }
+.recycle-bar i { display: block; height: 8px; border-radius: 4px; background: #23C343; }
+.recycle-sub { margin: 4px 0 0; color: #86909C; font: 400 14px/22px "PingFang SC", sans-serif; }
+.recycle-row { min-height: 36px; display: flex; align-items: center; justify-content: space-between; color: #1D2129; font: 400 14px/22px "PingFang SC", sans-serif; }
 
 /* ============ 安保端出入登记：2026-11-13 由整页设计稿切图改为组件拼装（两个下拉与搜索都可交互） ============ */
 .special-view--security-entry { background: #F2F3F5; }
@@ -777,7 +830,7 @@ function onLanguage(language) {
 
 /* 弹层正文（Popup slot） */
 .sheet-card { padding: 16px; border-radius: 12px; background: #FFFFFF; }
-.sheet-list { margin: 0; padding-left: 0; list-style: decimal inside; display: grid; gap: 12px; color: #4E5969; font: 400 14px/22px "PingFang SC", sans-serif; }
+.sheet-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; color: #4E5969; font: 400 14px/22px "PingFang SC", sans-serif; }
 .sheet-list li::marker { color: #00AAA6; }
 .sheet-text { margin: 0; color: #4E5969; font: 400 14px/22px "PingFang SC", sans-serif; }
 

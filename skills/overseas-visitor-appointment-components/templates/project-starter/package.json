@@ -11,7 +11,6 @@
     "gate:baseline": "node scripts/check-tokens.mjs --write-baseline"
   },
   "dependencies": {
-    "@arco-iconbox/vue-pangea-mobile": "^1.0.25",
     "vant": "^4.9.0",
     "vue": "^3.4.0",
     "vue-i18n": "^9.14.5",

@@ -11,7 +11,7 @@
       @add="openAdd"
       @more="openMore"
     >
-      <div v-for="item in rows" :key="item.id || item.plate" class="vehicle-row">
+      <div v-for="item in rows" :key="item.id || item.plate" class="vehicle-row" :class="{ 'vehicle-row--gradient': state !== 'default' }">
         <strong>{{ item.plate }}</strong>
         <span v-if="item.type" class="vehicle-type">{{ item.type }}</span>
         <div v-if="editable && state !== 'detail'" class="actions">
@@ -118,7 +118,10 @@ function saveAndContinue() {
 .popup-form-card :deep(.figma-field), .popup-form-card :deep(.figma-field--focus) { box-shadow: none; }
 .vehicle-card-flow { width: 311px; }
 .vehicle-card-flow--full { width: 100%; }
-.vehicle-row { min-height: 48px; padding: 8px 12px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; border-radius: 8px; background: linear-gradient(to right, #E4EFFF, #FFFFFF); }
+.vehicle-row { min-height: 48px; padding: 8px 12px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; border-radius: 8px; background: #E8F3FF; }
+/* 车辆行底色：左 #E4EFFF → 右 #FFFFFF 渐变（用户 2026-12-09，S-11；填充·可编辑态同样渐变）。
+   仅 default 空态没有行；纯色 #E8F3FF 作为无渐变兜底保留。 */
+.vehicle-row--gradient { background: linear-gradient(90deg, #E4EFFF 0%, #FFFFFF 100%); }
 .vehicle-row strong { flex: 1; min-width: 0; color: #1D2129; font: 600 16px/24px "PingFang SC", sans-serif; }
 /* 设计稿 tag 基线：32×16、圆角 2；颜色按车辆卡片中的蓝色文字标签处理。 */
 .vehicle-type { width: 32px; height: 16px; min-width: 32px; margin-left: auto; padding: 0; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: 2px; color: #165DFF; background: #FFFFFF; font: 400 12px/16px "PingFang SC", sans-serif; text-align: center; }

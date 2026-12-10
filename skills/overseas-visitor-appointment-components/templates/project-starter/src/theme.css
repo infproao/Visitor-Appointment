@@ -89,6 +89,12 @@ html, body, #app { overflow-x: clip; max-width: 100vw; }
   margin-left: -187.5px;
 }
 
+/* 2026-11-30 用户:弹窗距离顶部至少 80px(最大高度 = 屏幕高 − 80px)。
+   原规则只写在 .figma-phone(组件库手机画布)里,独立页面的弹层挂在 body 上没有上限,
+   日期弹窗等长内容会顶到屏幕顶部。这里补通用上限;.figma-phone 内仍按画布高 − 80(下面的规则特异性更高,会覆盖)。 */
+.figma-popup-375.van-popup {
+  max-height: calc(100vh - 80px);
+}
 @media (max-width: 375px) {
   .figma-popup-375.van-popup {
     width: 100vw;
@@ -147,10 +153,7 @@ html, body, #app { overflow-x: clip; max-width: 100vw; }
   position: absolute;
 }
 
-/* 弹层只在手机屏内，不需要锁定整页滚动 */
-body:has(.figma-phone).van-overflow-hidden {
-  overflow: auto !important;
-}
+/* 2026-12-03 裁决：弹层打开时背景不滚动，只允许弹层内容滚动。已取消原「允许整页滚动」覆盖，由 Vant 的 lock-scroll 锁定 body。 */
 
 /* 主按钮禁用态：浅青实色 primary-3 */
 .van-button--primary.van-button--disabled {

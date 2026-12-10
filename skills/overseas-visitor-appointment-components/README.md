@@ -53,11 +53,13 @@ templates/project-starter/              可运行工程（Vite 5 / Vue 3 / Vant 
   scripts/check-components.mjs           npm run gate：组件复用 / 页面结构 / 多语言 / 弹层
   scripts/check-tokens.mjs               npm run gate：设计变量越界（基线只拦新增）
   scripts/token-baseline.json             存量越界基线
-  src/components/figma/                 34 个 .vue，index.js 33 个导出
+  src/components/figma/                 35 个 .vue，index.js 34 个导出
   src/ComponentGallery.vue              /components 组件库，6 组 37 项
-  src/pages/                            10 个页面 .vue + 模板页面工作台（15 张卡片）
-  src/router.js                         12 条路由
+  src/pages/                            15 个页面 .vue + 模板页面工作台（15 张卡片）
+  src/router.js                         14 条路由
+  src/mock/ · src/state/                预约单 / 账号 mock 数据；凭证发放 / 绑定 / 授权状态
   src/assets/                           本地 Figma 背景、图标、二维码占位等资源
+flat-mode/                            平铺模式子 Skill：页面总览规范 + 可复用单文件 HTML 模板（独立可引用）
 examples/sample-requirement.yaml        一条可试跑的结构化需求
 examples/sample-decision.yaml           逐页决策表（A/B/C/E 四个分支）
 examples/generated/                    样例生成产物（RegulationsConfirmPage.vue）

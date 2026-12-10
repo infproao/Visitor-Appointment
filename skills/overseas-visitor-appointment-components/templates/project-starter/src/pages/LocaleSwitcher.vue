@@ -24,12 +24,8 @@ onMounted(() => {
   mounted.value = true
 })
 const languages = computed(() => languageKeys.map(code => ({ code, label: t(`language.${code}`) })))
-const languageLabelMap = { zh: '中文', en: '英语', th: '泰语' }
-const currentLabel = computed(() => {
-  const key = `language.${locale.value}`
-  const translated = t(key)
-  return translated === key ? languageLabelMap[locale.value] : translated
-})
+// 语言名取 language.* ——三个界面语言里都是该语言自己的名字
+const currentLabel = computed(() => t(`language.${locale.value}`))
 function selectLanguage(language) { locale.value = language.code }
 </script>
 

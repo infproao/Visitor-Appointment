@@ -43,6 +43,7 @@ author: infproao
 | 9 | `references/page-generation-sop.md` | 复制脚手架、生成页面 / 路由 / i18n、构建与实测 |
 | 10 | `references/quality-gates.md` | 五道人工门禁 + **`npm run gate` 可执行门禁** |
 | 11 | `references/component-registry.md` 第二节 2.0 | 组件调用契约与权威清单 |
+| 12 | `references/demo-issue-log.md` | Demo 问题台账：登记 → 人工确认 → 共性回流 |
 
 ### 第 3 层：Figma 事实（**只有两种情况才读**）
 

@@ -16,7 +16,6 @@
 | `AppointmentDetailPage.vue` | `/appointment/detail` | 预约详情页 | `Tabs`、`Field readonly`、`UserCard`、`VehicleCard`、`ApprovalRecord`、`ApprovalTimeline` |
 | `AppointmentRecordPage.vue` | `/appointment/records` | 预约记录页 | `AppointmentRecordCard` ×4 |
 | `SecurityDetailPage.vue` | `/security/detail` | 安保端详情 | `SecurityHeader`、`Tabs`、`Tag soft`、`Field readonly`、`UserCard`、`VehicleCard` |
-| `CredentialRecyclePage.vue` | `/security/recycle` | 回收凭证（扫码逐张回收、标记未归还 / 丢失 / 损坏） | `Popup`、`Button`、`Field`、`Tag`、`Dialog`、`TopToast`、`ScanFrame`、`SelectList` |
 | `SpecialPageView.vue` | `/appointment/share`、`/pass`、`/pass/empty`、`/security/entry`、`/companion` | 提交成功 · 分享 / 访客端通行证 / 暂无通行凭证 / 安保端出入登记 / 泰国同行人 / **同行人·链接已过期 / 入园操作·选择人员 / 入园操作·信息确认 / 审批页·来访历史** | `Popup`、`QRCode`、`EmptyState`、`Field`、`Checkbox`、`Tag`、`Search`、`Button`、`Uploader`、`CollapseItem`、`FieldCheckbox`、`ActionBar`、`Cascader`、`Dropdown` |
 | `SpecialPagesPreview.vue` | `/components` 内「模板页面」 | — | 15 张模板卡工作台 |
 | `PageFrame.vue` | — | — | 375 画布 / 页头 / 内容区容器（页面骨架，非业务页） |

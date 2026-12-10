@@ -104,13 +104,13 @@
 10. 设计规范数值以 `design-spec-from-figma.md` 第九节 / 9.7 / 11.6 为准（用户 2026-11-05、11-06 裁决）。
 11. **页面不得覆盖组件的「布局模型」属性**：`display` / `flex` / `grid` / `position` / `float`，以及组件的 `padding`。组件根元素的 class 会与页面传入的 class **合并**，且页面 scoped 样式与组件 scoped 样式特异性相同（都是 `.cls[data-v-x]`），打包后**谁声明在后谁生效**——页面写一句 `display:block` 就能静默顶掉组件内部的 `display:flex`，把 `flex:1` 撑满的子项全部打散。**固定尺寸与底色**（设计稿给出的 `width` / `height` / `background`，如 tabs-line 375×40 白底）同样必须走 prop，不得在页面写死；唯一允许的例外是「容器内自适应」的 `:deep(.x) { width: 100% }`（组件没有满宽 prop 时让它在卡片里铺开，不改变组件内部布局）。组件缺 prop 时，**先给组件补 prop 再调用**。
 12. 组件内部若依赖某种布局（如 `Tabs` 的 `display:flex` + 子项 `flex:1`）来实现设计稿形态，必须在组件里把「页面可调的外观」收敛成 prop（参考 `Tabs` 的 `full` / `height` / `background`、`InlineInput` 的 `padding` / `weight`、`Tag` 的 `variant`），并在 2.0 表备注列出，避免下个页面重新踩坑。
-13. **弹层结构规范（用户 2026-11-12 底色澄清 + 2026-11-13 结构规范）**：底部 `Popup` / `LanguagePopup` / `MemberSelectionFlow` / `PersonListPopup` 的外层背景为 `#F2F3F5`，内部内容卡片（`.agreement-card` / `.list` / `.member-popup__list` 等）为白底 `#FFFFFF`；居中 `Dialog` 与日历 / 级联保持各自组件内白底。不要再把 `van-popup` 根全局强制成白色。**长标题一律换行，不允许截断、省略号或被右上关闭按钮遮挡**。协议确认 `Dialog` 按钮顺序为左「返回」、右「同意并继续」；协议名称统一 `#00AAA6` 且可点击打开对应 Popup。
+13. **弹层结构规范（用户 2026-11-12 底色澄清 + 2026-11-13 结构规范）**：底部 `Popup` / `LanguagePopup` / `MemberSelectionFlow` / `PersonListPopup` 的外层背景为 `#F2F3F5`，内部内容卡片（`.agreement-card` / `.list` / `.member-popup__list` 等）为白底 `#FFFFFF`；居中 `Dialog` 与日历 / 级联保持各自组件内白底。不要再把 `van-popup` 根全局强制成白色。**长标题一律换行，不允许截断、省略号或被右上关闭按钮遮挡**。协议确认 `Dialog` 按钮顺序为左「返回」、右「同意并继续」；协议名称统一 `#00AAA6` 且可点击打开对应 Popup。**弹层滚动归属**：弹层最大高度 = 屏高 − 80px，header / 关闭按钮固定，内容区 `.body` 独立 `overflow-y:auto` + `overscroll-behavior:contain`，打开时背景页面不滚动（Vant lock-scroll，不要再写「允许整页滚动」的覆盖）；带搜索框的弹层搜索框吸顶。**同一触发点只开一层**：组件自带弹层（`UserCard` / `VehicleCard` 的人员 / 车辆列表）时，页面外层不要再套一层相同 Popup，禁止两层相同叠层。
     **弹层四段结构（用户 2026-11-13 给定，所有底部弹层 / 入园操作这类弹层页统一口径）**：
     - **容器**：背景 `#F2F3F5`；
     - **action-header（标题区）**：默认 **64px**（`min-height:64px` + 自动增高），标题**不能截断 / 隐藏，超出换行**，不被关闭按钮遮挡；
     - **内容区**：左右边距 **16px**；内容卡 padding **16px**、块间距 **12px**；`list` / `form` 类组件**自带间距的不再叠加**（纯列表额外间距为 0）；「搜索 + 列表」这类组合之间间距 **12px**；
     - **底部操作（Bottom operation）**：padding **16px**，**总高度最高 80px**（含 padding；按钮 40 高 → 76，auth 两行文案 → 80）。落地组件：`ActionBar.vue`、`Popup.vue` 注释、`SpecialPageView.vue` entry / approval footer。
-14. **组件能力不够或未覆盖时，先问后改（用户 2026-11-13 裁决）**：命中「组件缺这个能力 / 注册表里没有这个组件」时，不得直接扩通用组件、自造页面结构、或用临时 HTML / 页面 CSS 绕过。必须先输出：① 缺的是什么能力、命中哪个组件 / 哪个 prop；② 2–3 个可行的**交互方案**，各自说明改哪些文件、对现有页面与组件的影响、是否符合多语言换行 / 长标题 / 弹层底色等既有口径；③ 推荐方案与理由。**等用户明确裁决选一个后才动手**；裁决后仍优先用现有 prop，确实缺才补最小 prop。当前登记在案的能力缺口：`Field` 只读态单行 `<input>` 无法换行、`CollapseItem` / `FieldCheckbox` / `ScanFrame` 未沉淀、`IconBox` 图标集待补。
+14. **组件能力不够或未覆盖时，先问后改（用户 2026-11-13 裁决）**：命中「组件缺这个能力 / 注册表里没有这个组件」时，不得直接扩通用组件、自造页面结构、或用临时 HTML / 页面 CSS 绕过。必须先输出：① 缺的是什么能力、命中哪个组件 / 哪个 prop；② 2–3 个可行的**交互方案**，各自说明改哪些文件、对现有页面与组件的影响、是否符合多语言换行 / 长标题 / 弹层底色等既有口径；③ 推荐方案与理由。**等用户明确裁决选一个后才动手**；裁决后仍优先用现有 prop，确实缺才补最小 prop。当前登记在案的能力缺口：`Field` 只读态单行 `<input>` 无法换行、`IconBox` 图标集待补。
 
 ## 二、当前组件清单（权威：2026-11-10 三方对齐）
 
@@ -131,7 +131,7 @@
 
 | 组件 | Figma 来源 | 画廊分组 / id | 状态 | 备注 |
 |---|---|---|---|---|
-| `Field` | `5:374` `field-input` 组件集 | Field / `Field` | pending | 5 态：默认 / 聚焦 / 填充 / 只读 / 禁用 |
+| `Field` | `5:374` `field-input` 组件集 | Field / `Field` | pending | 5 态：默认 / 聚焦 / 填充 / 只读 / 禁用；末项（`last-child`）非聚焦 / 非报错时无底部分割线，聚焦与报错高亮线保留 |
 | `Steps` | `1686:11131` steps-dot 303×36 | 通用组件 / `Steps` | pending | 三步流程 |
 | `Button` | Figma `1623:15263` 等 + 用户 11-06 变体截图 | 通用组件 / `Button` | pending | 5 色系 × 3 形态 = 15 变体；主色 `#22BBB3` |
 | `ActionBar` | 用户 2026-11-13「动作栏三种样式」截图 | 通用组件 / `ActionBar` | pending | `variant` = `dual`（取消 / 提交）/ `selection`（已选摘要 + `up` 箭头 + 确定(N)）/ `auth`（附加授权扫码 + 取消 / 下一步）；按钮复用 `Button`、图标复用 `IconBox`；已选摘要展示完整文案并换行，**不用省略号**（多语言约定）；入园操作与审批页统一调用本组件 |
@@ -139,17 +139,20 @@
 | `CollapseItem` | `1722:27223` / `1688:24312` collapse-item 343×370（header 40 + body slot） | 通用组件 / `CollapseItem` | pending | **2026-11-13 补齐 Figma P2 缺口**；`title` / `defaultOpen` / `disabled` / `showIcon`；标题行 40 高、长标题换行；与 `ApprovalRecord` 的业务分组折叠是「通用容器 vs 业务组件」，不互相替代 |
 | `FieldCheckbox` | `1687:24203` field-checkbox 319×168（field-title 24 + Right 116） | 通用组件 / `FieldCheckbox` | pending | **2026-11-13 补齐 Figma P2 缺口**；`label` / `required` / `options` / `modelValue` / `selectAll` / `selectAllLabel`；内部复用 `Checkbox size="lg"`，**不自绘勾选框**；用于「检查项确认」等字段级多选 |
 | `Tag` | `1623:15312` / `1623:20316`；soft 变体取安保端详情 `1042:17750` > `page-header` > `Frame 49` > `tag` | 通用组件 / `Tag` | pending | `variant`（`solid` 默认实心胶囊 / `soft` = 24 高 · pad 2·8 · r4 · `#F2F3F5` 底 · 14/20 `#1D2129`）+ `icon` / `iconSize`（默认 14）/ `iconColor` |
-| `Tabs` | `1623:20291` tabs-line 343×42；安保端 `1042:17763` tabs-line 375×40 | 通用组件 / `Tabs` | pending | `full`（撑满父容器）/ `height`（默认 42）/ `background`（默认 `transparent`）三个 prop 表达页面级差异；**页面禁止用 class 覆盖 `display`/`width`/`height`**，改为传 prop（否则会顶掉内部 `display:flex`，`button` 的 `flex:1` 失效、tab 挤在左侧）；底边分隔线用 `inset box-shadow` 不占高度 |
+| `Tabs` | `1623:20291` tabs-line 343×42；安保端 `1042:17763` tabs-line 375×40 | 通用组件 / `Tabs` | pending | `full`（撑满父容器）/ `height`（默认 42）/ `background`（默认 `transparent`）三个 prop 表达页面级差异；`underline`（默认 true，选中短横线）/ `showLine`（默认 true，容器底边线）供弹层内页签关闭，不再用页面 `:deep` 覆盖；**页面禁止用 class 覆盖 `display`/`width`/`height`**，改为传 prop（否则会顶掉内部 `display:flex`，`button` 的 `flex:1` 失效、tab 挤在左侧）；底边分隔线用 `inset box-shadow` 不占高度 |
 | `SelectList` | `1721:27132` Select List 343×156 | 通用组件 / `SelectList` | pending | 行 44、gap 12、无分割线；`padded` prop 供弹层补 16 上下内边距 |
 | `Uploader` | `1686:20447` field-upload 311×132 | 通用组件 / `Uploader` | pending | Vant 只提供上传行为 |
 | `EmptyState` | `1723:28234` 311×316 | 通用组件 / `EmptyState` | pending | 本地 no-data 资源 |
-| `QRCode` | 「整合页面 > 首页 > scan-qr-code」`1747:24918`（Arco IconBox 图标）+ 本地 `qr-placeholder.png` | 通用组件 / `QRCode` | pending | 最小 160、假码仅展示；扫码图标由 `IconBox` 的 `scan-qr-code` 承载 |
+| `QRCode` | 「整合页面 > 首页 > scan-qr-code」`1747:24918`（Arco IconBox 图标）+ 用户素材 SCQ.png → `assets/qr-code.png` | 通用组件 / `QRCode` | pending | 假码仅展示；`size` 为方形便捷写法，`src` 可换二维码图片，`width` / `height` 支持非方形（设计稿 200×176，S-07）；`object-fit: contain`；扫码图标由 `IconBox` 的 `scan-qr-code` 承载 |
 | `ContentRow` | `1686:23205` content 343×44 | 通用组件 / `ContentRow` | pending | 国旗 + 国家名 + 区号 + 勾选 |
 | `InlineInput` | `1893:20270` input 62×22；预约记录卡片 `1723:28208` > `content` > `input` | 通用组件 / `InlineInput` | pending | 行内状态标签，不是文本输入框；`padding`（默认 4）/ `weight`（默认 400）供卡片传 `10` / `600` |
 | `Search` | 「整合页面 > 泰国 > 搜索园区精确到门」`1822:38312`；「安保端-搜索页」`1035:8201`；用户 2026-11-13 扫码截图 | 通用组件 / `Search` | pending | **两种样式按 `#prefix` 自动切换**：不带下拉 32 高 r17；带下拉 40 高 r4。`scan` prop 增加右侧扫码入口（复用 `IconBox` 的 `scan-qr-code`，emit `scan`）；`trigger` = `input`（默认，本地数据即时）/ `debounce`（`debounceMs` 默认 300）/ `enter`，回车在三种模式下都作立即搜索兜底，输入法组合期间不误发；**延迟触发 vs 回车触发的选型待用户裁决** |
 | `SecurityHeader` | 「安保端 > 详情」`1042:17750` > `navbar-web` > `wrapper` 375×44 | 通用组件 / `SecurityHeader` | pending | 白底 44 高：左「返回 + 关闭」20×20 gap 16、标题居中 17/18 w500 `#1D2129`、右侧 `right` 插槽；图标为设计稿 path（`arrow-left` / `close`） |
+| `ScanFrame` | 扫码取景框（凭证发放 / 回收扫码复用） | 通用组件 / `ScanFrame` | pending | 深色取景底 + 扫描框；`CredentialScan` 内嵌使用；组件内部复用 `IconBox` |
+| `Notice` | 预约记录页提示条 / 同行人授权进度 / 分享弹层顶部提醒（S-05/C-10） | 通用组件 / `Notice` | pending | 圆角 12px；`type`：`info` `#E8F3FF` / `warning` `#F7F8FA`+`#F53F3F` / `success` `#E8FFEA`+`#00B42A` / `orange` `#FFF7E8`+`#FF7D00`；文案换行不省略；`#extra` 插槽放右侧附加信息（如已授权 x/y + 眼睛）；info/orange 带 info 图标，warning/success 无图标 |
+| `MoreButton` | 安保端详情 / 卡片头部「更多」次要入口（S-02） | 通用组件 / `MoreButton` | pending | 44×44 纵向；`IconBox more` 20 在上 + `label`（默认「更多」）12/16 在下；图标与文字 `#4E5969`，无边框透明底；emit `more`；主操作仍用 `Button`，不自绘三点 |
 | `Dropdown` | 「安保端 > 访客出入登记 > 筛选」（80 宽、5 字省略） | 通用组件 / `Dropdown` | pending | 触发器 + `Popup` + `SelectList padded`；修复「点了像没触发」 |
-| `Cascader` | 「整合页面 > 泰国 > 选择园区」`1822:36720` / `1822:38307` | 通用组件 / `Cascader` | pending | 园区 → 门两级；32 高搜索框 + 44 高层级 tab（无分割线）；`selectedValueAt()` 保留末级选中态 |
+| `Cascader` | 「整合页面 > 泰国 > 选择园区」`1822:36720` / `1822:38307` | 通用组件 / `Cascader` | pending | 园区 → 门两级；32 高搜索框 + 44 高层级 tab（无分割线）；`selectedValueAt()` 保留末级选中态。`variant`：`field`（默认，带边框选择框 + 下拉箭头）/ `title`（文字 + 12×12 实心三角、无边框的标题样式；安保首页园区选择用 `title`） |
 | `IconBox` | Arco IconBox 团队图标，Figma 节点导出的 SVG path | **无独立条目**（嵌入 `QRCode` / `SecurityHeader` / `典型页面`） | pending | `scan-qr-code` 为规范名，`scan` 保留兼容别名；现有 `scan-qr-code` / `info` / `location` / `plus` / `down` / `up`（同 chevron 旋转 180°）/ `arrow-left` / `close` / `user`（11.1×11.1）/ `car`（12.3×10.2）（后四者来自 `1042:17750`，path 原样 + `transform` 居中）；`pathAttrs` 统一组装 `fill-rule` 与 `transform` |
 
 **业务卡片 / 记录类组件**
@@ -157,7 +160,7 @@
 | 组件 | Figma 来源 | 画廊分组 / id | 状态 | 备注 |
 |---|---|---|---|---|
 | `UserCard` | `1623:15330` / `1623:13303` / `1623:15088`；新建预约空态 `1087:25323` | 业务组件 / `UserCard` | pending | 默认 / 填充 / 详情；同行人 16px、最多展示 5 个，其余走「更多」；`full` / `padding` 透传 `ListCard`，页面级宽度一律走 prop |
-| `VehicleCard` | `1623:15278` / `1722:27597`；新建预约空态 `1087:25329` | 业务组件 / `VehicleCard` | pending | 默认 / 填充，编辑 / 删除；`full` / `padding` 透传 `ListCard`，根节点同步撑满 |
+| `VehicleCard` | `1623:15278` / `1722:27597`；新建预约空态 `1087:25329` | 业务组件 / `VehicleCard` | pending | 默认 / 填充，编辑 / 删除；`full` / `padding` 透传 `ListCard`，根节点同步撑满；非 default 态（详情、填充·可编辑）车辆行底色渐变 `linear-gradient(90deg, #E4EFFF, #FFFFFF)`（S-11，2026-12-09 裁决填充态同样渐变） |
 | `CardVariants` | 用户提供的四种卡片截图 | 业务组件 / `CardVariants` | pending | 组合演示；第 4 张复用 `AppointmentRecordCard` |
 | `AppointmentRecordCard` | `1723:28208` `llistcard` 351×156 | 业务组件 / `AppointmentRecordCard` | pending | **2026-11-10 由 `RegistrationCard` 更名**；标题 16/24 w600 `#101828`、状态胶囊 `InlineInput` 62×22、3 行明细 14/22 `#86909C`、右侧 `scan-qr-code` 40×40 `#262626`；被预约记录页 / 卡片样式复用 |
 | `ApprovalRecord` | `1722:27401` 审批记录 343×330 | 业务组件 / `ApprovalRecord` | pending | 折叠列表 + 三级审批 |
@@ -287,14 +290,15 @@
 
 | 位置 | 数量 | 内容 |
 |---|---|---|
-| `src/components/figma/*.vue` | **34** | 33 个与 `index.js` 导出对应 + `ListCard.vue`（内部共享基座，不导出） |
-| `src/components/figma/index.js` | **33** | 32 个独立组件导出 + 1 个兼容别名 `FlowRecordCard` |
+| `src/components/figma/*.vue` | **35** | 34 个与 `index.js` 导出对应 + `ListCard.vue`（内部共享基座，不导出） |
+| `src/components/figma/index.js` | **34** | 33 个独立组件导出 + 1 个兼容别名 `FlowRecordCard`（含 `ScanFrame`） |
 | `ComponentGallery.vue` 导航 | **6 组 37 项** | 设计规范 1 / 典型页面 1 / Field 5 / 通用组件 18 / 业务组件 6 / Popup 6；含规范面板 1、页面原型 1、组合演示 6 |
 | 本注册表 2.0 表 | **33 + 1** | 与以上三处逐项对齐，状态统一 `pending`（Figma 对照进度） |
 | `src/components/figma/` 非组件文件 | **2** | `index.js`、`usePopupTeleport.js` |
 | `src/components/` 旧目录 | — | 实际只剩 `figma/` 子目录，历史章节中的 `Hisense*.vue` 文件**均不存在** |
-| `src/pages/` | **10 个 `.vue`** | `HomePage` / `AppointmentFormPage` / `AppointmentDetailPage` / `AppointmentRecordPage` / `SecurityDetailPage` / `SuccessPage` / `SpecialPageView` / `SpecialPagesPreview` / `PageFrame` / `LocaleSwitcher`；模板工作台 **15 张卡片**（新增 4 张均为 `SpecialPageView` 的 kind 分支） |
-| `src/router.js` | **12 条路由** | 含 `/components`、`/appointment/new`、`/appointment/records`、`/security/detail`、`/pass`、`/companion` 等 |
+| `src/pages/` | **15 个 `.vue`** | 基础页：`HomePage` / `AppointmentFormPage` / `AppointmentDetailPage` / `AppointmentRecordPage` / `SecurityDetailPage` / `SuccessPage` / `SpecialPageView` / `SpecialPagesPreview` / `PageFrame` / `LocaleSwitcher`；凭证链路：`CredentialManagePage`（凭证管理，`/security/cards`）/ `CredentialIssuePage`（发放凭证弹层，叠在详情之上）/ `CredentialScan`（扫码取景流程）/ `ScanIllustration`（扫码插画）/ `TopToast`（顶部轻提示）；模板工作台 **15 张卡片**（其余为 `SpecialPageView` 的 kind 分支） |
+| `src/router.js` | **14 条路由** | 含 `/components`、`/appointment/new`、`/appointment/records`、`/security/detail`、`/security/cards`、`/security/issue`（重定向到详情并打开发放面板）、`/pass`、`/companion` 等 |
+| `src/mock` / `src/state` | **3 个 mock/状态模块** | `mock/data.js`（园区 / 账号 / 预约单 / 查询与可操作判定）；`state/consent.js`（同行人授权状态）；`state/credentials.js`（凭证发放 / 绑定 / 解绑 / 凭证管理列表，mock 存 localStorage；回收相关函数随回收弹层一起未沉淀） |
 
 > **2026-11-06 历史快照**：当时为 21 个 `.vue` / 21 导出 / 画廊 25 项 5 组 / `src/pages/` 不存在；上述描述已过期，**不得用于新页面生成**，仅作 git 回溯参考。
 
@@ -302,14 +306,10 @@
 
 ## 四、缺失组件（有 Figma 节点、无本地 `.vue`）
 
-原 8 个缺失中，`ContentRow` / `InlineInput`（2026-11-06）、`Search` / `Dropdown`（2026-11-10 六点改动）、`Dialog`（2026-11-10 九点改动）、**`CollapseItem` / `FieldCheckbox`（2026-11-13 用户「补充折叠和复选组件」）均已落地并登记进 2.0 表**。**当前剩余 1 个**：
-
-| 批次 | 组件 | 备注 |
-|---|---|---|
-| P3 | `ScanFrame` | 整页级取景，须先确认本地图标资源 |
+原 8 个缺失组件（`ContentRow` / `InlineInput` / `Search` / `Dropdown` / `Dialog` / `CollapseItem` / `FieldCheckbox` / `ScanFrame`）**均已落地并登记进 2.0 表**；`ScanFrame` 为扫码取景框，2026-12-09 落地，供凭证发放 / 回收扫码复用。**当前无缺失组件**。
 
 > `CollapseItem` 与 `FieldCheckbox` 的复用关系已按用户裁决落地：`CollapseItem` 是通用折叠容器（标题行 + 内容槽），`ApprovalRecord` 仍是业务审批记录组件，二者不互相替代；`FieldCheckbox` 是「`Field` 标题 + `Checkbox` 组」的编排层，内部直接复用 `Checkbox.vue`，没有另建勾选框。
-> 按 `SKILL.md`「组件实现先给计划，确认后才写 `.vue`」，剩余 `ScanFrame` **尚未实现**。生成项目时若依赖落在这些组件上，按 `page-generation-decision-tree.md` 分支 D：先补组件 → 登记 `index.js` / 画廊 / 本文件 2.0 表 → 再生成页面；**不得在页面内自绘或用默认 Vant 视觉替代**。`QRCode` 二维码图片、`DatePicker` 的日历视觉仍无确认 Figma 节点，来源标「待确认」，不编造。
+> 生成项目时若依赖落在表外组件上，按 `page-generation-decision-tree.md` 分支 D：先补组件 → 登记 `index.js` / 画廊 / 本文件 2.0 表 → 再生成页面；**不得在页面内自绘或用默认 Vant 视觉替代**。`QRCode` 二维码图片、`DatePicker` 的日历视觉仍无确认 Figma 节点，来源标「待确认」，不编造。
 
 ## 五、页面依赖矩阵
 

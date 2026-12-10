@@ -17,10 +17,12 @@
 
     <van-popup v-model:show="showPicker" position="bottom" round class="member-popup figma-popup-375" :teleport="popupTarget" @close="showSelected = false">
       <header class="member-popup__header"><span class="handle" /><div class="member-popup__title"><h2>选择入园人员</h2><button type="button" class="close" aria-label="关闭" @click="showPicker = false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg></button></div></header>
+      <div class="member-popup__body">
       <div class="member-popup__list">
         <!-- 用户 2026-11-10 裁决：复选框统一复用组件库 Checkbox，不在弹层里自绘 .checkbox。 -->
         <div class="member-row member-row--all" role="button" tabindex="0" @click="toggleAll"><span>全选（{{ members.length }}）</span><span class="member-row__check" @click.stop><Checkbox :model-value="allSelected" size="lg" @update:model-value="toggleAll" /></span></div>
         <div v-for="member in members" :key="member.id" class="member-row" role="button" tabindex="0" @click="toggle(member.id)"><span class="avatar">{{ firstLetter(member.name) }}</span><span class="member-name">{{ member.name }}</span><span class="member-row__check" @click.stop><Checkbox :model-value="selectedIds.includes(member.id)" size="lg" @update:model-value="toggle(member.id)" /></span></div>
+      </div>
       </div>
       <footer class="member-popup__footer">
         <button type="button" class="member-popup__selected" :disabled="!selectedIds.length" aria-label="查看已选人员列表" @click="showSelected = true">
@@ -91,7 +93,9 @@ function confirmSelection() { emit('update:modelValue', selectedIds.value); emit
 .member-popup__title h2 { margin: 0; font: 600 16px/22px "PingFang SC", sans-serif; }
 .close { position: absolute; top: 0; right: 0; width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; color: #86909C; background: #FFFFFF; }
 .close svg { width: 16px; height: 16px; }
-.member-popup__list { flex: 1; min-height: 0; margin: 0 16px; padding: 12px 16px 16px; overflow-y: auto; border-radius: 12px; background: #FFFFFF; }
+/* 2026-12-03 裁决：滚动统一由 .member-popup__body 承担（同 Popup .body），列表卡片保持圆角与白底 */
+.member-popup__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.member-popup__list { margin: 0 16px; padding: 12px 16px 16px; border-radius: 12px; background: #FFFFFF; }
 /* Figma 1803:33585：全选行 cell-radio 311×44、人员行 user-card 311×48，form 无 itemSpacing → 逐行紧贴。
    此前 min-height + padding 8 在 content-box 下把行撑到 60/64，是同截图里行距过大的根因。
    2026-11-10 17:3x 用户裁决（截图红框「无分割线」）：删除全选行底部 1px #F2F3F5 分割线。 */

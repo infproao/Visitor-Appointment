@@ -1,7 +1,11 @@
 <template>
   <!-- tabs-line：默认 343×42（Figma 1623:20291）；安保端 tabs-line 为 375×40 白底，
        一律用 prop 表达，页面不得用 class 覆盖 display / width / height（会顶掉内部 flex 布局）。 -->
-  <nav class="tabs" :style="navStyle">
+  <nav
+    class="tabs"
+    :class="{ 'tabs--no-underline': !underline, 'tabs--no-line': !showLine }"
+    :style="navStyle"
+  >
     <button
       v-for="item in items"
       :key="keyOf(item)"
@@ -25,7 +29,11 @@ const props = defineProps({
   // 条高：默认 42，安保端 tabs-line 为 40
   height: { type: Number, default: 42 },
   // 条体背景：默认透明（跟随页面），安保端为白底
-  background: { type: String, default: 'transparent' }
+  background: { type: String, default: 'transparent' },
+  // 选中态短横线：默认显示；弹层内页签（如 RecordPopup）可关闭
+  underline: { type: Boolean, default: true },
+  // 容器底边线：默认显示；弹层内页签可一并关闭，不再用页面 :deep 覆盖
+  showLine: { type: Boolean, default: true }
 })
 
 const emit = defineEmits(['update:modelValue', 'change'])
@@ -82,4 +90,6 @@ function select(value) {
   transform: translateX(-50%);
   background: #00AAA6;
 }
+.tabs--no-line { box-shadow: none; }
+.tabs--no-underline button.active::after { content: none; }
 </style>

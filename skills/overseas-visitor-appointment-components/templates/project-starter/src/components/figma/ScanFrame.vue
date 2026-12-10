@@ -43,7 +43,8 @@ const emit = defineEmits(['close'])
 </script>
 
 <style scoped>
-.figma-scan-frame { position: relative; width: 375px; min-height: 812px; margin: 0 auto; overflow: hidden; display: flex; flex-direction: column; color: #FFFFFF; background: #101214; }
+/* 高度随视口（100dvh），不写死 812px：矮屏上底部「模拟扫码」按钮不能被裁出屏外（S-13）。 */
+.figma-scan-frame { position: relative; width: 375px; min-height: 100dvh; margin: 0 auto; overflow: hidden; display: flex; flex-direction: column; color: #FFFFFF; background: #101214; }
 /* 相机画面占位:深色渐变 + 暗角,模拟取景器背景(不依赖真实摄像头) */
 .figma-scan-frame__camera { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, #3A3F46 0%, #23272C 55%, #101214 100%); }
 .figma-scan-frame__top { position: relative; z-index: 2; padding: 20px; display: flex; align-items: center; justify-content: space-between; }

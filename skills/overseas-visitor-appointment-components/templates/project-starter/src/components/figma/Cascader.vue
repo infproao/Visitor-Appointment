@@ -1,17 +1,20 @@
 <template>
-  <div class="cascader">
+  <div class="cascader" :class="`cascader--${variant}`">
     <button class="cascader__trigger" type="button" @click="open">
       <span class="cascader__label">{{ triggerText }}</span>
-      <svg class="cascader__arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <svg v-if="variant === 'title'" class="cascader__tri" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4h8L6 9z" fill="currentColor" /></svg>
+      <svg v-else class="cascader__arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
     </button>
 
     <van-popup v-model:show="show" position="bottom" round class="cascader-sheet figma-popup-375" :teleport="popupTarget">
+      <div class="cascader-sheet__body">
       <span class="cascader-sheet__handle" aria-hidden="true" />
-
+      <div class="cascader-sheet__sticky">
       <label class="cascader-sheet__search">
         <svg viewBox="585.5 666.5 15.5 15.5" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M588.009 669.01C590.352 666.667 594.151 666.667 596.495 669.01C598.678 671.194 598.828 674.642 596.941 676.998L599.324 679.381L598.38 680.323L595.998 677.941C593.642 679.827 590.193 679.679 588.009 677.495C585.666 675.152 585.666 671.353 588.009 669.01ZM595.552 669.953C593.73 668.131 590.775 668.131 588.953 669.953C587.13 671.776 587.13 674.73 588.953 676.553C590.775 678.375 593.73 678.375 595.552 676.553C597.375 674.73 597.374 671.776 595.552 669.953Z" fill="#86909C" /></svg>
         <input v-model="keyword" type="text" :placeholder="searchPlaceholder" />
       </label>
+      </div>
 
       <div class="cascader-sheet__tabs">
         <button
@@ -40,6 +43,7 @@
         </button>
         <p v-if="!currentOptions.length" class="cascader-sheet__empty">没有匹配的选项</p>
       </div>
+      </div>
     </van-popup>
   </div>
 </template>
@@ -62,7 +66,9 @@ const props = defineProps({
   placeholder: { type: String, default: '请选择园区' },
   levelPlaceholders: { type: Array, default: () => ['请选择园区', '请选择'] },
   searchPlaceholder: { type: String, default: '请输入搜索关键词' },
-  separator: { type: String, default: '（' }
+  separator: { type: String, default: '（' },
+  // 2026-11-30 用户:安保端首页园区在左上角,是「文字 + 图标」的标题样式。field = 带边框的选择框(默认);title = 标题文字 + 实心三角。
+  variant: { type: String, default: 'field' }
 })
 const emit = defineEmits(['update:modelValue', 'change', 'open', 'close'])
 const popupTarget = usePopupTeleport()
@@ -154,11 +160,19 @@ function pick(option) {
 .cascader__trigger { width: 100%; height: 44px; padding: 0 12px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid #E5E6EB; border-radius: 4px; background: #FFFFFF; color: #1D2129; font: 400 14px/20px "PingFang SC", sans-serif; text-align: left; cursor: pointer; }
 .cascader__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cascader__arrow { flex: 0 0 auto; color: #86909C; }
+/* title 变体:无边框无底色,16/24 w600 标题文字 + 12×12 实心三角;长文案换行不截断 */
+.cascader--title { width: auto; }
+.cascader--title .cascader__trigger { width: auto; max-width: 100%; height: auto; min-height: 24px; padding: 0; border: 0; border-radius: 0; justify-content: flex-start; gap: 8px; background: transparent; font: 600 16px/24px "PingFang SC", sans-serif; }
+.cascader--title .cascader__label { overflow: visible; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+.cascader__tri { flex: 0 0 auto; color: #4E5969; }
 
-.cascader-sheet { background: #FFFFFF; border-radius: 20px 20px 0 0; overflow: hidden; }
+/* 2026-12-03 裁决：抽屉最高到画布高 − 80px，内容在 .cascader-sheet__body 内滚动，搜索框吸顶 */
+.cascader-sheet { display: flex; flex-direction: column; max-height: calc(100% - 80px); background: #FFFFFF; border-radius: 20px 20px 0 0; overflow: hidden; }
+.cascader-sheet__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 16px; }
+.cascader-sheet__sticky { position: sticky; top: 0; z-index: 2; padding: 0 0 12px; background: #FFFFFF; }
 .cascader-sheet__handle { display: block; width: 40px; height: 4px; margin: 8px auto 16px; border-radius: 100px; background: #C9CDD4; }
 /* 搜索框：Figma「整合页面 > 泰国 > 搜索园区精确到门」1822:38312 > content 343×32（r17、padding 12/12/6/6） */
-.cascader-sheet__search { display: flex; align-items: center; gap: 8px; height: 32px; margin: 0 16px 12px; padding: 0 12px; box-sizing: border-box; border-radius: 17px; background: #F7F8FA; }
+.cascader-sheet__search { display: flex; align-items: center; gap: 8px; height: 32px; margin: 0 16px; padding: 0 12px; box-sizing: border-box; border-radius: 17px; background: #F7F8FA; }
 .cascader-sheet__search input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; color: #1D2129; font: 400 14px/20px "PingFang SC", sans-serif; }
 .cascader-sheet__search input::placeholder { color: #86909C; }
 /* 2026-11-10 用户裁决：层级 tab 高 44、无分割线（设计稿 1822:38307 / list 1822:38315 无 stroke） */
@@ -166,7 +180,7 @@ function pick(option) {
 /* 已选层级为浅灰，当前层级为深色文字 + 主色下划线 */
 .cascader-sheet__tab { align-self: stretch; display: inline-flex; align-items: center; padding: 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #86909C; font: 500 14px/20px "PingFang SC", sans-serif; white-space: nowrap; cursor: pointer; }
 .cascader-sheet__tab--active { color: #1D2129; border-bottom-color: #00AAA6; }
-.cascader-sheet__list { max-height: 320px; overflow-y: auto; padding: 0 16px 16px; }
+.cascader-sheet__list { padding: 0 16px 16px; }
 .cascader-sheet__option { width: 100%; min-height: 52px; padding: 0; display: flex; align-items: center; justify-content: space-between; border: 0; background: transparent; color: #1D2129; font: 400 16px/24px "PingFang SC", sans-serif; text-align: left; cursor: pointer; }
 .cascader-sheet__option--selected { color: #00AAA6; }
 .cascader-sheet__empty { margin: 24px 0; color: #86909C; text-align: center; font: 400 14px/22px "PingFang SC", sans-serif; }
