@@ -16,7 +16,7 @@ npm run gate
 
 | 脚本 | 检查 | 依据 |
 |---|---|---|
-| `scripts/check-components.mjs` | G1 产物形态 / G2 逐场景必用组件 / G3 禁止自绘与自造规则 / G4 布局覆盖 / G5 多语言换行与长标题 / G6 弹层口径 / G7 组件交互 / G8 页面根容器宽度自适应 / G9 位图素材来源（禁占位图 / 禁自绘取景框 / 禁外链图） | `design-principles.md` 第七、八节、`components/README.md` 第六、七节、`pages/README.md` 第四节、`assets/README.md` 第三节 |
+| `scripts/check-components.mjs` | G1 产物形态 / G2 逐场景必用组件 / G3 禁止自绘与自造规则 / G4 布局覆盖 / G5 多语言换行与长标题 / G6 弹层口径 / G7 组件交互 / G8 页面根容器宽度自适应 / G9 位图素材来源（禁占位图 / 禁自绘取景框 / 禁外链图） / G10 内嵌弹层页固定底栏随弹层隐藏（ISS-019，防复发） | `design-principles.md` 第七、八节、`components/README.md` 第六、七节、`pages/README.md` 第四节、`assets/README.md` 第三节 |
 | `scripts/check-tokens.mjs` | 字号 / padding / 间距小数越界；**只拦新增**（基线 `scripts/token-baseline.json`，不强制存量改造） | `design-tokens.md` 8.7 |
 
 检查外部产物（例如其它模型生成的目录）用 `--target`：

@@ -315,6 +315,38 @@ if (externalImgs.length) {
   add('PASS', 'G9 素材来源', '图片均为本地 assets 引用')
 }
 
+// ── G10 内嵌弹层页固定底栏随弹层隐藏（ISS-019） ────────────────────────────
+// 背景页 fixed 底栏相对视口定位，弹层遮罩 / 抽屉裁剪在手机画布内；画布未占满视口时
+// 底栏底部会落到画布外被遮罩漏盖，透出按钮半圆。内嵌弹层打开期间，背景固定底栏必须
+// 随弹层显隐（v-if 绑定弹层状态，如 panel !== 'issue'），不依赖 z-index 压盖。
+const sheetRe = /<Popup\b|<Dialog\b|<[A-Z][A-Za-z]*Popup\b/
+const barIssues = []
+for (const b of bodies) {
+  if (!sheetRe.test(b.src)) continue
+  const ruleRe = /([^{}]+)\{([^{}]*)\}/g
+  let m
+  const barClasses = []
+  while ((m = ruleRe.exec(b.raw)) !== null) {
+    const selector = m[1]; const decl = m[2]
+    if (/position\s*:\s*fixed/.test(decl) && /bottom\s*:\s*0/.test(decl)) {
+      for (const c of selector.matchAll(/\.([A-Za-z0-9_-]+)/g)) barClasses.push(c[1])
+    }
+  }
+  for (const cls of [...new Set(barClasses)]) {
+    const elRe = new RegExp(`<[^>]*class=["'][^"']*\\b${cls}\\b[^"']*["'][^>]*>`)
+    const el = b.src.match(elRe)
+    if (!el) continue
+    if (!/\bv-if\s*=/.test(el[0])) {
+      barIssues.push(`${b.file}: 固定底栏 .${cls} 未随弹层隐藏（缺 v-if 绑定弹层状态）`)
+    }
+  }
+}
+if (barIssues.length) {
+  add('WARN', 'G10 弹层叠放', `发现 ${barIssues.length} 处内嵌弹层页固定底栏未随弹层隐藏`, barIssues.slice(0, 5).join(' | '))
+} else {
+  add('PASS', 'G10 弹层叠放', '内嵌弹层页固定底栏随弹层显隐，不透出底栏按钮')
+}
+
 // ── 汇总输出 ────────────────────────────────────────────────────────────────
 const fails = results.filter((r) => r.level === 'FAIL')
 const warns = results.filter((r) => r.level === 'WARN')
