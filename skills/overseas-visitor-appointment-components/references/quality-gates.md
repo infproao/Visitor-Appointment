@@ -79,6 +79,7 @@ node scripts/check-tokens.mjs --target <产物目录>
 - [ ] 所有页面 `scrollWidth == clientWidth`（仅上下滚动）。
 - [ ] 页面样式没有对组件根元素的**布局属性**覆盖（`display` / `flex` / `position` / `width` / `height` / `padding`）；页面级差异走组件 prop（如 `Tabs full / height / background`）。检查法：搜索 `<style>` 里同时出现页面自定义类与 `.tabs` / `.figma-*` 根类名的规则。
 - [ ] 需要非默认尺寸 / 底色的组件，已确认该组件有对应 prop；没有就先补 prop 再调用，不在页面写覆盖。
+- [ ] 已对照 `design-principles.md` 八·补「历史坑强制核对清单」逐条核对；门禁脚本未覆盖的条目已人工核对并在验收记录注明，已收纳历史坑无复发（踩过一次的坑不许第二次出现）。
 
 ## 生成链路验收记录（逐页填写）
 
