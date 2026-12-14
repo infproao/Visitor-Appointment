@@ -1,10 +1,10 @@
 # 组件注册表
 
-> 本文件是页面生成时的组件调用契约。**当前权威清单为第二节 2.0 的 33 个 `index.js` 导出（32 个独立组件 + 1 个兼容别名）+ 1 个内部组件**，共 34 个 `.vue`，唯一视觉来源为 `templates/project-starter/src/components/figma/`。2.1–2.3 为 2026-11-06 的 20+1 历史基线，其逐项 Figma 备注继续有效，但**数量与命名以 2.0 为准**。
+> 本文件是页面生成时的组件调用契约。**当前权威清单为第二节 2.0 的 36 个 `index.js` 导出（35 个独立组件 + 1 个兼容别名）+ 3 个内部复用组件（`ListCard` / `VisitorImageCard` / `IconScanQrCode`）**，共 39 个 `.vue`，唯一视觉来源为 `templates/project-starter/src/components/figma/`。2.1–2.3 为 2026-11-06 的 20+1 历史基线，其逐项 Figma 备注继续有效，但**数量与命名以 2.0 为准**。
 >
 > 整理日期：2026-11-06（20+1 基线）；**2026-11-10 三方对齐**（`index.js` / `src/components/figma/*.vue` / `ComponentGallery.vue`）。
 >
-> **状态定义（用户 2026-11-10 13:55 裁决「现有的组件可以用于页面和模板的搭建」）**：所有已实现组件**均可用于页面与页面模板搭建**；`pending` / `ready` **仅表示 Figma 逐项截图对照进度**，不再作为「能否使用」的门槛。`pending` = 尚未完成截图逐项对照；`ready` = 完成「补资料 → 实现 → 运行 → Figma 对照 → 用户确认」全链路。**当前 29 个可复用独立导出组件全部为 `pending`**（对照进度事实，见 `component-gap-analysis.md` 一、四节），不影响复用。
+> **状态定义（用户 2026-11-10 13:55 裁决「现有的组件可以用于页面和模板的搭建」）**：所有已实现组件**均可用于页面与页面模板搭建**；`pending` / `ready` **仅表示 Figma 逐项截图对照进度**，不再作为「能否使用」的门槛。`pending` = 尚未完成截图逐项对照；`ready` = 完成「补资料 → 实现 → 运行 → Figma 对照 → 用户确认」全链路。**当前 35 个独立导出组件（另有 1 个兼容别名）均按对照进度标 `pending`**（对照进度事实，见 `component-gap-analysis.md` 一、四节），不影响复用。
 >
 > **命名口径（用户 2026-11-06 裁决「叫 Button，不叫 FigmaButton」+「5 全部去掉」「是的推广到全部」）**：组件名**全量去掉 `Figma` 前缀**——`.vue` 文件名、`index.js` 导出名、组件标识、画廊引用一律改为 Figma 原件名（`Button.vue` / `Field.vue` / …）。**保留不变**：CSS 类名 `figma-*`、目录名 `components/figma/`、画布容器类 `.figma-phone`。影响见第七节。
 >
@@ -110,19 +110,19 @@
     - **action-header（标题区）**：默认 **64px**（`min-height:64px` + 自动增高），标题**不能截断 / 隐藏，超出换行**，不被关闭按钮遮挡；
     - **内容区**：左右边距 **16px**；内容卡 padding **16px**、块间距 **12px**；`list` / `form` 类组件**自带间距的不再叠加**（纯列表额外间距为 0）；「搜索 + 列表」这类组合之间间距 **12px**；
     - **底部操作（Bottom operation）**：padding **16px**，**总高度最高 80px**（含 padding；按钮 40 高 → 76，auth 两行文案 → 80）。落地组件：`ActionBar.vue`、`Popup.vue` 注释、`SpecialPageView.vue` entry / approval footer。
-14. **组件能力不够或未覆盖时，先问后改（用户 2026-11-13 裁决）**：命中「组件缺这个能力 / 注册表里没有这个组件」时，不得直接扩通用组件、自造页面结构、或用临时 HTML / 页面 CSS 绕过。必须先输出：① 缺的是什么能力、命中哪个组件 / 哪个 prop；② 2–3 个可行的**交互方案**，各自说明改哪些文件、对现有页面与组件的影响、是否符合多语言换行 / 长标题 / 弹层底色等既有口径；③ 推荐方案与理由。**等用户明确裁决选一个后才动手**；裁决后仍优先用现有 prop，确实缺才补最小 prop。当前登记在案的能力缺口：`Field` 只读态单行 `<input>` 无法换行、`IconBox` 图标集待补。
+14. **组件能力不够或未覆盖时，先问后改（用户 2026-11-13 裁决）**：命中「组件缺这个能力 / 注册表里没有这个组件」时，不得直接扩通用组件、自造页面结构、或用临时 HTML / 页面 CSS 绕过。必须先输出：① 缺的是什么能力、命中哪个组件 / 哪个 prop；② 2–3 个可行的**交互方案**，各自说明改哪些文件、对现有页面与组件的影响、是否符合多语言换行 / 长标题 / 弹层底色等既有口径；③ 推荐方案与理由。**等用户明确裁决选一个后才动手**；裁决后仍优先用现有 prop，确实缺才补最小 prop。**ISS-020 ~ ISS-023 已于用户 2026-12-14 裁决落地，不再是缺口**：`IconBox` 已接 `@arco-iconbox/vue-pangea-mobile@1.0.25`（ISS-020，`scan-qr-code` 按裁决保留 Figma 形状）；`LanguagePopup` / `DatePicker` / `Uploader` 已全部改用 `IconBox`，仓库内 `van-icon` 归零（ISS-021）；`ActionBar` 已补 `confirmDisabled`（ISS-022）；`ApprovalTimeline` 已补 `tags` / `external`（ISS-023）。仍在案的一条缺口：`Field` 只读态单行 `<input>` 无法换行（待单独裁决）。
 
 ## 二、当前组件清单（权威：2026-11-10 三方对齐）
 
 代码路径统一为 `templates/project-starter/src/components/figma/<组件名>.vue`；「画廊」= `/components` 组件库 `ComponentGallery.vue` 的分组与条目 id。
 
-### 2.0 三方对齐权威表（33 个导出 / 34 个 `.vue` / 画廊 6 组 37 项）
+### 2.0 三方对齐权威表（36 个导出 / 39 个 `.vue` / 画廊 6 组 37 项）
 
 | 口径 | 数量 | 说明 |
 |---|---|---|
-| `src/components/figma/index.js` 导出 | **33** | 32 个独立组件 + 1 个兼容别名 `FlowRecordCard`；2026-11-13 新增 `CollapseItem` / `FieldCheckbox` / `ActionBar` |
-| `src/components/figma/*.vue` | **34** | 上述 33 个 + `ListCard.vue`（`UserCard` / `VehicleCard` 的共享内部基座，**不导出、不单独复用**） |
-| `ComponentGallery.vue` 导航 | **6 组 37 项** | 设计规范 1 + 典型页面 1 + Field 5 + 通用组件 18 + 业务组件 6 + Popup 6；其中含规范面板 1、页面原型 1、组合演示 5（FieldDate / FieldLanguage / FieldMember / FieldInput / SelectListSheet）、卡片组合演示 1（`CardVariants`） |
+| `src/components/figma/index.js` 导出 | **36** | 35 个独立组件 + 1 个兼容别名 `FlowRecordCard`（转调 `ApprovalTimeline`） |
+| `src/components/figma/*.vue` | **38** | 上述 36 个 + 2 个内部复用、不导出：`ListCard.vue`（`UserCard` / `VehicleCard` 共享基座）、`VisitorImageCard.vue`（带图访客卡片，业务卡片组合复用） |
+| `ComponentGallery.vue` 导航 | **6 组 37 项** | 设计规范 1 + 典型页面 1 + Field 5 + 通用组件 18 + 业务组件 6 + Popup 6；其中含规范面板 1、页面原型 1、组合演示 4（FieldDate / FieldLanguage / FieldMember / FieldInput）、卡片组合演示 1（`CardVariants`） |
 | 内部工具 | 1 | `usePopupTeleport.js`（不是组件，不计入数量） |
 
 > **对齐规则**：新组件必须同时进 `index.js`、`ComponentGallery.vue`、本文件 2.0 表；只做内部共享的 `.vue`（如 `ListCard`）不导出、不进画廊，但要在 2.0 表登记。组件名全量去掉 `Figma` 前缀；CSS 类名 `figma-*`、目录 `components/figma/`、画布类 `.figma-phone` 保留。
@@ -134,7 +134,7 @@
 | `Field` | `5:374` `field-input` 组件集 | Field / `Field` | pending | 5 态：默认 / 聚焦 / 填充 / 只读 / 禁用；末项（`last-child`）非聚焦 / 非报错时无底部分割线，聚焦与报错高亮线保留 |
 | `Steps` | `1686:11131` steps-dot 303×36 | 通用组件 / `Steps` | pending | 三步流程 |
 | `Button` | Figma `1623:15263` 等 + 用户 11-06 变体截图 | 通用组件 / `Button` | pending | 5 色系 × 3 形态 = 15 变体；主色 `#22BBB3` |
-| `ActionBar` | 用户 2026-11-13「动作栏三种样式」截图 | 通用组件 / `ActionBar` | pending | `variant` = `dual`（取消 / 提交）/ `selection`（已选摘要 + `up` 箭头 + 确定(N)）/ `auth`（附加授权扫码 + 取消 / 下一步）；按钮复用 `Button`、图标复用 `IconBox`；已选摘要展示完整文案并换行，**不用省略号**（多语言约定）；入园操作与审批页统一调用本组件 |
+| `ActionBar` | 用户 2026-11-13「动作栏三种样式」截图 | 通用组件 / `ActionBar` | pending | `variant` = `dual`（取消 / 提交）/ `selection`（已选摘要 + `up` 箭头 + 确定(N)）/ `auth`（附加授权扫码 + 取消 / 下一步）；按钮复用 `Button`、图标复用 `IconBox`；已选摘要展示完整文案并换行，**不用省略号**（多语言约定）；入园操作与审批页统一调用本组件；**`confirmDisabled`**（Boolean，默认 `false`，ISS-022）：`true` 时主提交按钮按 `Button` 既有 `form="disabled"` 禁用态渲染并不可点击，`selection` 摘要按钮仍按 `count` 独立启停 |
 | `Checkbox` | `1551:11134` 162×22（框 14×14 / r2）；成员列表用 `1803:33585` 的 `.radio-icon` 20×20 / r4 | 通用组件 / `Checkbox` | pending | 协议与核查；`size` prop：`md` 14×14、`lg` 20×20；`MemberSelectionFlow` 用 `lg` 复用本组件，不自绘 |
 | `CollapseItem` | `1722:27223` / `1688:24312` collapse-item 343×370（header 40 + body slot） | 通用组件 / `CollapseItem` | pending | **2026-11-13 补齐 Figma P2 缺口**；`title` / `defaultOpen` / `disabled` / `showIcon`；标题行 40 高、长标题换行；与 `ApprovalRecord` 的业务分组折叠是「通用容器 vs 业务组件」，不互相替代 |
 | `FieldCheckbox` | `1687:24203` field-checkbox 319×168（field-title 24 + Right 116） | 通用组件 / `FieldCheckbox` | pending | **2026-11-13 补齐 Figma P2 缺口**；`label` / `required` / `options` / `modelValue` / `selectAll` / `selectAllLabel`；内部复用 `Checkbox size="lg"`，**不自绘勾选框**；用于「检查项确认」等字段级多选 |
@@ -153,7 +153,7 @@
 | `MoreButton` | 安保端详情 / 卡片头部「更多」次要入口（S-02） | 通用组件 / `MoreButton` | pending | 44×44 纵向；`IconBox more` 20 在上 + `label`（默认「更多」）12/16 在下；图标与文字 `#4E5969`，无边框透明底；emit `more`；主操作仍用 `Button`，不自绘三点 |
 | `Dropdown` | 「安保端 > 访客出入登记 > 筛选」（80 宽、5 字省略） | 通用组件 / `Dropdown` | pending | 触发器 + `Popup` + `SelectList padded`；修复「点了像没触发」 |
 | `Cascader` | 「整合页面 > 泰国 > 选择园区」`1822:36720` / `1822:38307` | 通用组件 / `Cascader` | pending | 园区 → 门两级；32 高搜索框 + 44 高层级 tab（无分割线）；`selectedValueAt()` 保留末级选中态。`variant`：`field`（默认，带边框选择框 + 下拉箭头）/ `title`（文字 + 12×12 实心三角、无边框的标题样式；安保首页园区选择用 `title`） |
-| `IconBox` | Arco IconBox 团队图标，Figma 节点导出的 SVG path | **无独立条目**（嵌入 `QRCode` / `SecurityHeader` / `典型页面`） | pending | `scan-qr-code` 为规范名，`scan` 保留兼容别名；现有 `scan-qr-code` / `info` / `location` / `plus` / `down` / `up`（同 chevron 旋转 180°）/ `arrow-left` / `close` / `user`（11.1×11.1）/ `car`（12.3×10.2）（后四者来自 `1042:17750`，path 原样 + `transform` 居中）；`pathAttrs` 统一组装 `fill-rule` 与 `transform` |
+| `IconBox` | 图标来源：`@arco-iconbox/vue-pangea-mobile@1.0.25`（用户 2026-12-14 裁决，ISS-020） | **无独立条目**（嵌入 `QRCode` / `SecurityHeader` / `典型页面`） | pending | **具名导入图标包组件**，不再手写 Figma SVG path；对外接口不变：`name` / `size` / `color`。`size` 同时映射 `width`/`height` 与 `font-size`，`color` 映射 `fill`（默认 `currentColor`）。映射：`info`→IconInfoCircle、`location`→IconLocation、`plus`→IconPlus、`down`→IconDown、`up`→IconUp、`arrow-left`→IconLeft（chevron，无箭杆；不用 IconArrowLeft）、`close`→IconClose、`check`→IconCheck、`user`→IconUser、`car`→IconCar、`more`→IconMore、`scan-frame`→IconScan。**例外**：`scan-qr-code`（及别名 `scan`）按用户裁决保留 Figma 原始形状，由内部组件 `IconScanQrCode.vue` 承载（不导出、不参与页面生成）；未映射 `name` 开发期 `console.warn` 后回退 IconInfoCircle；`Uploader.vue` 按用户 2026-12-14 追加裁决保留原 `van-icon photograph` 样式，不迁移。 图标 `class` 前缀传 `prefix="pangea"`（包默认 `van-icon-icon` 已弃用，避免与 Vant 图标混淆）。 |
 
 **业务卡片 / 记录类组件**
 
@@ -164,8 +164,9 @@
 | `CardVariants` | 用户提供的四种卡片截图 | 业务组件 / `CardVariants` | pending | 组合演示；第 4 张复用 `AppointmentRecordCard` |
 | `AppointmentRecordCard` | `1723:28208` `llistcard` 351×156 | 业务组件 / `AppointmentRecordCard` | pending | **2026-11-10 由 `RegistrationCard` 更名**；标题 16/24 w600 `#101828`、状态胶囊 `InlineInput` 62×22、3 行明细 14/22 `#86909C`、右侧 `scan-qr-code` 40×40 `#262626`；被预约记录页 / 卡片样式复用 |
 | `ApprovalRecord` | `1722:27401` 审批记录 343×330 | 业务组件 / `ApprovalRecord` | pending | 折叠列表 + 三级审批 |
-| `ApprovalTimeline` | `1687:24064` 流程记录 343×530 | 业务组件 / `ApprovalTimeline` | pending | 出入记录；「更多」打开只读人员列表 |
+| `ApprovalTimeline` | `1687:24064` 流程记录 343×530 | 业务组件 / `ApprovalTimeline` | pending | 出入记录；「更多」打开只读人员列表；**`tags`**（Array，默认 `[]`，ISS-023）：额外标签组，元素为字符串或 `{ label, status }`，样式沿用每条记录 `item.tag` 的 `Tag` 口径，未传时保持原样；**`external`**（Object，默认 `null`，ISS-023）：`{ label, href }` 最小结构，渲染为外部链接入口（`target="_blank"`），未传不显示；兼容别名 `FlowRecordCard` 不变 |
 | `MemberSelectionFlow` | `1803:33585` 选择入园人员 / `1803:33841` 已选列表 | **无独立条目**（嵌入 Field / `FieldMember` demo） | pending | 行高 44/48 紧贴（gap 0）、姓名 16/24 w500、复选框 `size="lg"` 20×20；tag 28px；底部 action-bar 46 高，「已选人员：N项」14/20 `#22BBB3` + 14×14 `up` 箭头，点击打开已选列表叠层；右侧胶囊 46 高 16/22 w600 |
+| `VisitorImageCard` | 业务卡片样式①「带图片摘要」，安保端出入登记列表 | 无（内部复用） | — | **不由 `index.js` 导出**；左侧访客照片 80×112 + 右侧日期/状态、标题 18/24 w600、公司/部门/编号 14/22 `#86909C`；卡片 343×156 / padding 16 / r12 白底；被 `CardVariants`、`SpecialPageView` 复用 |
 | `ListCard` | `UserCard` / `VehicleCard` 的共享卡片基座；新建预约 `1087:25323` / `1087:25329` | 无（内部） | — | **不由 `index.js` 导出**，页面不得直接引用；prop `full`（撑满 343）/ `padding`（默认 12，新建预约传 16）/ `addIcon`（默认关）；添加按钮 40 高 r20 1px `#E5E6EB`、16/20 w500 |
 
 **弹层类组件**
@@ -290,15 +291,15 @@
 
 | 位置 | 数量 | 内容 |
 |---|---|---|
-| `src/components/figma/*.vue` | **35** | 34 个与 `index.js` 导出对应 + `ListCard.vue`（内部共享基座，不导出） |
-| `src/components/figma/index.js` | **34** | 33 个独立组件导出 + 1 个兼容别名 `FlowRecordCard`（含 `ScanFrame`） |
-| `ComponentGallery.vue` 导航 | **6 组 37 项** | 设计规范 1 / 典型页面 1 / Field 5 / 通用组件 18 / 业务组件 6 / Popup 6；含规范面板 1、页面原型 1、组合演示 6 |
-| 本注册表 2.0 表 | **33 + 1** | 与以上三处逐项对齐，状态统一 `pending`（Figma 对照进度） |
-| `src/components/figma/` 非组件文件 | **2** | `index.js`、`usePopupTeleport.js` |
+| `src/components/figma/*.vue` | **38** | 36 个与 `index.js` 导出对应 + 2 个内部复用不导出：`ListCard.vue`（共享基座）、`VisitorImageCard.vue`（带图访客卡片） |
+| `src/components/figma/index.js` | **36** | 35 个独立组件导出 + 1 个兼容别名 `FlowRecordCard`（转调 `ApprovalTimeline`） |
+| `ComponentGallery.vue` 导航 | **6 组 37 项** | 设计规范 1 / 典型页面 1 / Field 5 / 通用组件 18 / 业务组件 6 / Popup 6；含规范面板 1、页面原型 1、组合演示 4、卡片组合演示 1 |
+| 本注册表 2.0 表 | **35 + 1** | 与以上三处逐项对齐，状态统一 `pending`（Figma 对照进度，不影响复用） |
+| `src/components/figma/` 非组件文件 | **2** | `index.js`、`usePopupTeleport.js`（内部组件 `IconScanQrCode.vue` 是 `.vue`，计入 39 个 `.vue`，不导出） |
 | `src/components/` 旧目录 | — | 实际只剩 `figma/` 子目录，历史章节中的 `Hisense*.vue` 文件**均不存在** |
-| `src/pages/` | **15 个 `.vue`** | 基础页：`HomePage` / `AppointmentFormPage` / `AppointmentDetailPage` / `AppointmentRecordPage` / `SecurityDetailPage` / `SuccessPage` / `SpecialPageView` / `SpecialPagesPreview` / `PageFrame` / `LocaleSwitcher`；凭证链路：`CredentialManagePage`（凭证管理，`/security/cards`）/ `CredentialIssuePage`（发放凭证弹层，叠在详情之上）/ `CredentialScan`（扫码取景流程）/ `ScanIllustration`（扫码插画）/ `TopToast`（顶部轻提示）；模板工作台 **15 张卡片**（其余为 `SpecialPageView` 的 kind 分支） |
-| `src/router.js` | **14 条路由** | 含 `/components`、`/appointment/new`、`/appointment/records`、`/security/detail`、`/security/cards`、`/security/issue`（重定向到详情并打开发放面板）、`/pass`、`/companion` 等 |
-| `src/mock` / `src/state` | **3 个 mock/状态模块** | `mock/data.js`（园区 / 账号 / 预约单 / 查询与可操作判定）；`state/consent.js`（同行人授权状态）；`state/credentials.js`（凭证发放 / 绑定 / 解绑 / 凭证管理列表，mock 存 localStorage；回收相关函数随回收弹层一起未沉淀） |
+| `src/pages/` | **15 个 `.vue`** | 通用基础页：`HomePage` / `AppointmentFormPage` / `AppointmentDetailPage` / `AppointmentRecordPage` / `SecurityDetailPage` / `SuccessPage` / `SpecialPageView` / `SpecialPagesPreview` / `PageFrame` / `LocaleSwitcher`；**业务示例参考**（非通用能力）：`CredentialManagePage` / `CredentialIssuePage` / `CredentialScan` / `ScanIllustration` / `TopToast`；模板工作台 **15 张卡片**（其余为 `SpecialPageView` 的 kind 分支） |
+| `src/router.js` | **15 条路由**（含 `/` 与 `/security/issue` 2 条重定向） | 含 `/components`、`/appointment/new`、`/appointment/records`、`/security/detail`、`/security/cards`、`/security/issue`（重定向到详情并打开发放面板）、`/pass`、`/companion` 等；凭证相关路由属业务示例参考 |
+| `src/mock` / `src/state` | **3 个 mock/状态模块** | `mock/data.js`（园区 / 账号 / 预约单 / 查询与可操作判定，基础演示数据）；`state/consent.js`（同行人授权状态，业务示例）；`state/credentials.js`（凭证发放 / 绑定 / 解绑 / 凭证管理列表，mock 存 localStorage，业务示例；**回收相关函数随回收弹层一起未沉淀，不作为通用能力**） |
 
 > **2026-11-06 历史快照**：当时为 21 个 `.vue` / 21 导出 / 画廊 25 项 5 组 / `src/pages/` 不存在；上述描述已过期，**不得用于新页面生成**，仅作 git 回溯参考。
 

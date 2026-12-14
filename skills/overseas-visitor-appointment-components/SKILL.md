@@ -55,6 +55,8 @@ author: infproao
 
 `references/history/decisions.md`（用户逐条裁决）、`references/skill-build-retrospective.md`（P1–P18 复盘）、`references/history/design-tokens-legacy.md`（早期 token 历史值）、`references/component-gap-analysis.md`（历史缺口快照）。
 
+**附加子 Skill（非核心生成链路）**：`flat-mode/` 平铺模式页面总览，仅在需要产出界面总览 / 页面地图 / 跳转流程时按其 `flat-mode/SKILL.md` 触发，不随普通页面生成任务自动加载。
+
 ## 三、执行流程
 
 ```text
@@ -99,7 +101,7 @@ author: infproao
 10. **Figma 是视觉唯一来源**，Vant 只提供行为；每个组件绑定 Figma Node ID 且带「页面 > 位置 > 名称」；图标统一 `IconBox`；资源用本地 `src/assets/`。
 11. **375 画布、禁止横向滚动**，所有页面 `scrollWidth == clientWidth`。
 12. **复用不等于交互最优**：命中已有组件只代表技术上可复用；若交互不适合新场景，页面照常实现，同时附 1–3 条「问题 / 建议 / 影响 / 是否需改共享组件」的交互意见；不擅自改共享组件，改组件仍先问后改。
-12. **发布授权不跨轮**：用户未明确要求发布时只做本地验证与打包。
+13. **发布授权不跨轮**：用户未明确要求发布时只做本地验证与打包。
 
 历史裁决原文与依据见 `references/history/decisions.md`；组件契约细则见 `component-registry.md` 第一节规则 1–14。
 
@@ -113,8 +115,8 @@ templates/project-starter/
     ├── main.js / App.vue / router.js / i18n.js / theme.css
     ├── ComponentGallery.vue             # /components 组件库（6 组 37 项）
     ├── DesignSpecPanel.vue              # 规范面板
-    ├── components/figma/                # 34 个 .vue，index.js 33 个导出
-    ├── pages/                           # 10 个 .vue + 模板工作台（15 张卡）
+    ├── components/figma/                # 38 个 .vue，index.js 36 个导出（35 独立 + 1 别名）
+    ├── pages/                           # 15 个 .vue + 模板工作台（业务示例见 README 分层）
     └── assets/                          # 本地 Figma 资源
 ```
 

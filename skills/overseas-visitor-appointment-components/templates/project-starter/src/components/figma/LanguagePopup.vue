@@ -5,7 +5,7 @@
       <div class="title-row">
         <h2>{{ title }}</h2>
       </div>
-      <button class="close" type="button" @click="visible = false"><van-icon name="cross" /></button>
+      <button class="close" type="button" @click="visible = false"><IconBox name="close" :size="16" color="#262626" /></button>
     </header>
     <div class="list">
       <button
@@ -16,7 +16,7 @@
         @click="select(language)"
       >
         <span>{{ language.label }}</span>
-        <van-icon v-if="language.code === modelValue" name="success" />
+        <IconBox v-if="language.code === modelValue" name="check" :size="20" color="#22BBB3" />
       </button>
     </div>
   </van-popup>
@@ -25,6 +25,7 @@
 <script setup>
 import { computed } from 'vue'
 import { usePopupTeleport } from './usePopupTeleport.js'
+import IconBox from './IconBox.vue'
 
 const props = defineProps({
   show: Boolean,
@@ -62,12 +63,11 @@ function select(x) {
 .title-row h2 { margin: 0; color: #1D2129; font: 600 18px/24px "PingFang SC", sans-serif; }
 .close { position: absolute; top: 20px; right: 16px; width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 9999px; background: #FFFFFF; color: #262626; font-size: 16px; }
 /* 用户 2026-11-09：圆形按钮里的 icon 要落在几何中心 —— icon 固定 16×16 的块级盒子，
-   由 flex 居中，不再靠 van-icon 的行盒基线（Figma PillButton 内 Icon 36×36 里居中，偏移 10/10）。 */
-.close :deep(.van-icon) { display: block; font-size: 16px; line-height: 16px; }
+   由 flex 居中；图标统一走 IconBox（ISS-021，2026-12-14 起不再使用 Vant 图标）。 */
+.close :deep(.icon-box) { display: block; }
 
 /* 列表卡片：上下 20、圆角 12、行间 12，无分割线 */
 .list { margin: 0 16px 16px; padding: 20px 0; background: #FFFFFF; border-radius: 12px; }
 .option { width: 100%; min-height: 44px; padding: 10px 16px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; border: 0; background: transparent; color: #1D2129; font: 500 16px/24px "PingFang SC", sans-serif; text-align: left; }
 .option + .option { margin-top: 12px; }
-.option .van-icon { color: #22BBB3; font-size: 20px; }
 </style>

@@ -53,20 +53,34 @@ templates/project-starter/              可运行工程（Vite 5 / Vue 3 / Vant 
   scripts/check-components.mjs           npm run gate：组件复用 / 页面结构 / 多语言 / 弹层
   scripts/check-tokens.mjs               npm run gate：设计变量越界（基线只拦新增）
   scripts/token-baseline.json             存量越界基线
-  src/components/figma/                 35 个 .vue，index.js 34 个导出
+  src/components/figma/                 38 个 .vue，index.js 36 个导出（35 独立 + 1 别名）
   src/ComponentGallery.vue              /components 组件库，6 组 37 项
-  src/pages/                            15 个页面 .vue + 模板页面工作台（15 张卡片）
-  src/router.js                         14 条路由
-  src/mock/ · src/state/                预约单 / 账号 mock 数据；凭证发放 / 绑定 / 授权状态
-  src/assets/                           本地 Figma 背景、图标、二维码占位等资源
-flat-mode/                            平铺模式子 Skill：页面总览规范 + 可复用单文件 HTML 模板（独立可引用）
+  src/pages/                            15 个页面 .vue（含凭证业务示例，见下方分层说明）
+  src/router.js                         15 条路由（含凭证业务示例路由）
+  src/mock/ · src/state/                基础演示 mock；凭证 / 授权状态属业务示例参考
+  src/assets/                           本地 Figma 背景、图标、二维码等资源
+flat-mode/                            平铺模式子 Skill（可选附加能力，非核心生成链路，详见其 SKILL.md）
 examples/sample-requirement.yaml        一条可试跑的结构化需求
 examples/sample-decision.yaml           逐页决策表（A/B/C/E 四个分支）
 examples/generated/                    样例生成产物（RegulationsConfirmPage.vue）
 examples/sample-run-report.md           端到端试跑报告（构建 + 真实点击实测）
 ```
 
-`examples/` 是**参考样例**，不参与可运行工程的路由与构建。
+`examples/` 是**参考样例**，不参与可运行工程的路由与构建。`examples/` 随发布包分发，不参与构建。
+
+### 模板骨架与业务示例参考的划分
+
+`templates/project-starter/` 内部分两层，复制骨架生成新项目时只应依赖通用层，业务示例仅作参照：
+
+- **通用骨架（可复用）**：`src/components/figma/` 组件库、通用页面模板与画廊、`i18n.js` 多语言骨架、`theme.css`、`mock/data.js` 基础演示数据。
+- **业务示例参考（非通用能力，勿当模板基线复用）**：凭证发放 / 管理 / 扫码链路——`CredentialIssuePage.vue`、`CredentialManagePage.vue`、`CredentialScan.vue`、`state/credentials.js`、`state/consent.js`。这些是访客预约业务的具体页面示例，其中**回收凭证弹层尚未完整沉淀**，不代表通用模板已具备凭证全流程能力；新需求不要默认复用该链路，按决策树重新判定组件依赖。
+
+### 发布包产物（不属模板源码）
+
+- `dist/`：`npm run build` 的本地构建产物，已在 `.gitignore` 排除，不入库。
+- `public/visitor-skill-package.bin`：Skill 分发包（zip 改后缀，绕过线上 WAF 对 `.zip` 的拦截），**由 `npm run package:skill` 在本地生成，不入 git**（`.gitignore` 同时忽略 `*.bin` 与 `public/visitor-skill-package.bin`）。打包脚本为 `scripts/build-skill-package.mjs`，zip 顶层目录固定为 `overseas-visitor-appointment-components/`。
+- **新克隆仓库后，先执行 `npm run package:skill`，再启动 `serve.mjs`**；否则 `dist/` 里没有该文件，下载接口返回 404（`serve.mjs` 只做静态托管，并用 `Content-Disposition` 还原下载文件名 `overseas-visitor-appointment-components.zip`）。
+- **生成不等于发布**：本地打包只产出文件，不推送、不上传任何服务器；发布仍需用户明确授权。
 
 > **结构说明**：用户最初设计的 `assets/prototype-template/` 与 `assets/images/` 实际落在 `templates/project-starter/` 与 `src/assets/`，被工程与发布链路大量引用，本轮**只补语义槽位与索引，不搬动实体文件**。映射见 `references/assets/README.md`。
 

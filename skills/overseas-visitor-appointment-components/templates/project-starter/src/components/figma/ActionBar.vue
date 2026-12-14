@@ -7,7 +7,7 @@
   <div class="figma-action-bar" :class="`figma-action-bar--${variant}`">
     <template v-if="variant === 'dual'">
       <Button :label="cancelText" tone="teal" form="outline" @click="emit('cancel')" />
-      <Button :label="resolvedConfirm" tone="teal" form="solid" @click="emit('confirm')" />
+      <Button :label="resolvedConfirm" tone="teal" :form="confirmForm" @click="emit('confirm')" />
     </template>
 
     <template v-else-if="variant === 'selection'">
@@ -15,7 +15,7 @@
         <span class="figma-action-bar__summary">{{ resolvedSelectionText }}</span>
         <IconBox name="up" :size="14" color="#22BBB3" />
       </button>
-      <Button :label="count ? `${resolvedConfirm}(${count})` : resolvedConfirm" tone="teal" form="solid" @click="emit('confirm')" />
+      <Button :label="count ? `${resolvedConfirm}(${count})` : resolvedConfirm" tone="teal" :form="confirmForm" @click="emit('confirm')" />
     </template>
 
     <template v-else>
@@ -24,7 +24,7 @@
         <span>Additional<br />Authorization</span>
       </button>
       <Button :label="cancelText" tone="teal" form="outline" @click="emit('cancel')" />
-      <Button :label="resolvedConfirm" tone="teal" form="solid" @click="emit('confirm')" />
+      <Button :label="resolvedConfirm" tone="teal" :form="confirmForm" @click="emit('confirm')" />
     </template>
   </div>
 </template>
@@ -40,13 +40,18 @@ const props = defineProps({
   confirmText: { type: String, default: '' },
   // 已选摘要：可变文案一律完整展示并换行，不写省略号 / 截断（design-principles.md 第六节）
   selectionText: { type: String, default: '' },
-  count: { type: Number, default: 0 }
+  count: { type: Number, default: 0 },
+  // ISS-022（用户 2026-12-14 裁决）：主提交按钮禁用态。true 时主提交按钮按 Button 既有禁用态渲染并不可点击；
+  // selection 摘要按钮仍按 count 禁用，两套逻辑互不影响。
+  confirmDisabled: { type: Boolean, default: false }
 })
 const emit = defineEmits(['cancel', 'confirm', 'selection', 'scan'])
 
 const CONFIRM_DEFAULTS = { dual: '提交', selection: '确定', auth: '下一步' }
 const resolvedConfirm = computed(() => props.confirmText || CONFIRM_DEFAULTS[props.variant] || '提交')
 const resolvedSelectionText = computed(() => props.selectionText || `已选择：${props.count}项`)
+// 主提交形态：禁用态复用 Button 现有的 teal 禁用配色（form="disabled"），不另造色值
+const confirmForm = computed(() => (props.confirmDisabled ? 'disabled' : 'solid'))
 // 附加授权入口在 84px 窄列里，英文两行是图标主标签的文字补充；无障碍名称给中文，避免读屏念出拆行英文
 const authLabel = '附加授权'
 </script>

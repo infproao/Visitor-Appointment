@@ -32,7 +32,6 @@ const popupTarget = usePopupTeleport()
 .popup h2 { min-width: 0; max-width: 100%; margin: 0; color: #1D2129; font: 600 18px/24px "PingFang SC", sans-serif; text-align: center; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
 .popup .handle { position: absolute; top: 8px; width: 40px; height: 4px; border-radius: 100px; background: #C9CDD4; }
 .popup header button { position: absolute; top: 14px; right: 16px; width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; color: #86909C; background: #FFFFFF; font-size: 16px; }
-.popup header button :deep(.van-icon) { display: block; font-size: 16px; line-height: 16px; }
 .body { flex: 1 1 auto; min-height: 0; padding: 0 16px 16px; overflow-y: auto; overscroll-behavior: contain; }
 /* 带搜索框的弹层：搜索框包在 .popup-search 内，在 .body 滚动时吸顶（2026-12-03 裁决：所有带搜索的弹层都吸顶） */
 .body :deep(.popup-search) { position: sticky; top: 0; z-index: 2; padding: 0 0 12px; background: #F2F3F5; }

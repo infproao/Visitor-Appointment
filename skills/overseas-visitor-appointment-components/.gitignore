@@ -3,6 +3,9 @@ node_modules/
 # 构建产物
 dist/
 dist-single/
+# 发布分发包（由 npm run package:skill 本地生成，不属模板源码、不入 git；见 README「发布包产物」）
+public/visitor-skill-package.bin
+*.bin
 # 系统
 .DS_Store
 *.log

@@ -27,7 +27,7 @@
     </div>
 
     <div v-if="selectedPage" class="template-overlay" @click.self="selectedPage = null">
-      <button class="template-overlay__back" type="button" aria-label="返回页面模板" @click="selectedPage = null">‹</button>
+      <button class="template-overlay__back" type="button" aria-label="返回页面模板" @click="selectedPage = null"><IconBox name="arrow-left" :size="20" color="#1D2129" /></button>
       <!-- 2026-11-10：加上 figma-phone，让模板页里由组件库组件打开的弹层/遮罩收进这块 375 手机画布，
            与组件库画布口径一致，不会相对桌面视口居中而右移 -->
       <div class="template-overlay__phone figma-phone">
@@ -51,6 +51,7 @@ import SecurityDetailPage from './SecurityDetailPage.vue'
 import SpecialPageView from './SpecialPageView.vue'
 import SuccessPage from './SuccessPage.vue'
 import Button from '../components/figma/Button.vue'
+import IconBox from '../components/figma/IconBox.vue'
 import EmptyState from '../components/figma/EmptyState.vue'
 import QRCode from '../components/figma/QRCode.vue'
 import Tag from '../components/figma/Tag.vue'
@@ -117,7 +118,7 @@ function openById(id) { selectedPage.value = pages.find(page => page.id === id) 
 .template-card__description { margin: 4px 12px 12px; color: #86909C; font: 400 12px/18px "PingFang SC", sans-serif; }
 .template-card__at { margin: 0 12px 10px; padding-top: 8px; border-top: 1px solid #F2F3F5; color: #00AAA6; font: 500 11px/16px "PingFang SC", sans-serif; }
 .template-overlay { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; background: #F2F3F5; }
-.template-overlay__back { position: fixed; top: 16px; left: 16px; z-index: 1; width: 40px; height: 40px; border: 0; border-radius: 999px; color: #1D2129; background: #FFFFFF; font: 400 30px/32px "PingFang SC", sans-serif; box-shadow: 0 2px 8px rgba(29,33,41,.12); }
+.template-overlay__back { position: fixed; top: 16px; left: 16px; z-index: 1; width: 40px; height: 40px; border: 0; border-radius: 999px; color: #1D2129; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(29,33,41,.12); }
 .template-overlay__phone { position: relative; width: 375px; height: min(812px, calc(100vh - 32px)); overflow: hidden; border-radius: 20px; background: #FFFFFF; box-shadow: 0 8px 32px rgba(29,33,41,.16); }
 .template-overlay__bar { height: 28px; display: flex; align-items: center; justify-content: center; color: #C9CDD4; background: #F7F8FA; font: 500 11px/28px ui-monospace, SFMono-Regular, Menlo, monospace; }
 .template-overlay__scroll { height: calc(100% - 28px); overflow-y: auto; scrollbar-width: none; }

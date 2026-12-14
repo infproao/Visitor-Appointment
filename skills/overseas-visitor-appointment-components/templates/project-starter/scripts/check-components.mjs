@@ -291,13 +291,38 @@ const placeholderImgs = []
 const selfDrawnFrame = []
 const externalImgs = []
 // 自绘取景框只判页面/产物：组件库 ScanFrame 是合法的取景框实现，内部四角 / 扫描线不属页面自绘。
-const frameRe = /(corner|scan__line|scan-line|scan-corner)/i
+// 精确特征，避免泛指 corner（角标 / 圆角 border-radius）误报：
+//  · 扫描线：scan-line / scan__line / scanline；
+//  · 取景框角位：scan-corner 前缀，或 BEM 写法 block__corner--tl、修饰符 corner--tl、
+//    单分隔 corner-tl；角位尾缀仅限 tl/tr/bl/br/top/bottom/left/right。
+//    普通 .card-corner-tag、.corner-badge、border-radius 圆角不命中。
+const scanLineRe = /(scan[_\-]?line|scanline)/i
+const scanCornerRe = /\.(?:scan[_\-]?corner|(?:[a-z]+__)?corner(?:--|-)(?:tl|tr|bl|br|top|bottom|left|right))\b/i
 for (const v of allVueSrc) {
   if (/placeholder\.(png|jpe?g|svg|webp)/i.test(v.src)) placeholderImgs.push(v.file)
   if (/<img[^>]+src=["']https?:\/\//i.test(v.src)) externalImgs.push(v.file)
 }
+// 只在 <style> 块内切规则，避免 <template> HTML 里的类名干扰选择器判定
+const styleTextOf = (raw) => (raw.match(/<style[^>]*>([\s\S]*?)<\/style>/g) || [])
+  .map((s) => s.replace(/<style[^>]*>/, '').replace(/<\/style>/, ''))
+  .join('\n')
 for (const b of bodies) {
-  if (frameRe.test(b.src)) selfDrawnFrame.push(b.file)
+  const ruleRe = /([^{}]+)\{([^{}]*)\}/g
+  let m
+  while ((m = ruleRe.exec(styleTextOf(b.raw))) !== null) {
+    const selector = m[1]; const decl = m[2]
+    for (const sel of selector.split(',')) {
+      const s = sel.trim()
+      if (scanLineRe.test(s)) {
+        selfDrawnFrame.push(`${b.file}: 扫描线 ${s.slice(-30)}`)
+        continue
+      }
+      // 角位须配合边框（含 border-top/right/bottom/left）/ 伪元素才成组四角；纯选择器名不算自绘
+      if (scanCornerRe.test(s) && (/border(-(top|bottom|left|right))?\s*:/.test(decl) || /::(?:before|after)/.test(s))) {
+        selfDrawnFrame.push(`${b.file}: 取景框角位 ${s.slice(-30)}`)
+      }
+    }
+  }
 }
 if (placeholderImgs.length) {
   add('FAIL', 'G9 素材来源', `发现 ${placeholderImgs.length} 处引用 placeholder 占位图，必须换用户原图（assets 下）`, placeholderImgs.slice(0, 5).join(', '))
@@ -305,7 +330,7 @@ if (placeholderImgs.length) {
   add('PASS', 'G9 素材来源', '无 placeholder 占位图引用')
 }
 if (selfDrawnFrame.length) {
-  add('FAIL', 'G9 素材来源', `发现 ${selfDrawnFrame.length} 处自绘取景框（角标 / 扫描线），应复用 ScanIllustration（SQ.png）`, selfDrawnFrame.slice(0, 5).join(', '))
+  add('FAIL', 'G9 素材来源', `发现 ${selfDrawnFrame.length} 处 CSS 自绘取景框（角位 / 扫描线），应复用 ScanFrame 组件 + scan-frame.png 原图`, selfDrawnFrame.slice(0, 5).join(', '))
 } else {
   add('PASS', 'G9 素材来源', '无 CSS 自绘扫码取景框')
 }
@@ -318,15 +343,44 @@ if (externalImgs.length) {
 // ── G10 内嵌弹层页固定底栏随弹层隐藏（ISS-019） ────────────────────────────
 // 背景页 fixed 底栏相对视口定位，弹层遮罩 / 抽屉裁剪在手机画布内；画布未占满视口时
 // 底栏底部会落到画布外被遮罩漏盖，透出按钮半圆。内嵌弹层打开期间，背景固定底栏必须
-// 随弹层显隐（v-if 绑定弹层状态，如 panel !== 'issue'），不依赖 z-index 压盖。
-const sheetRe = /<Popup\b|<Dialog\b|<[A-Z][A-Za-z]*Popup\b/
+// 随弹层显隐（v-if / v-show 绑定弹层状态），不依赖 z-index 压盖。
+// 判定要点：条件必须真正引用「本页弹层状态变量」；v-if="appt" 这类只绑数据变量不算数。
+const sheetRe = /<Popup\b|<Dialog\b|<[A-Z][A-Za-z]*Popup\b|<CredentialIssuePage\b/
+const G10_IDENT = /[A-Za-z_$][A-Za-z0-9_$]*/g
+const G10_STATE_NAME = /(open|show|visible|active|panel|sheet|popup|dialog|issue|overlay|drawer|modal)/i
+const G10_KEYWORDS = new Set(['true', 'false', 'null', 'undefined', 'this', 'props', 'emit', 'router', 'route',
+  'computed', 'ref', 'reactive', 'function', 'return', 'const', 'let', 'var', 'appt', 'item', 'index', 'key', 'event'])
+const g10Idents = (expr) => (expr.match(G10_IDENT) || []).filter((w) => !G10_KEYWORDS.has(w))
+
 const barIssues = []
+const g10Warn = []
 for (const b of bodies) {
   if (!sheetRe.test(b.src)) continue
+  // 1) 本页 script 里定义的弹层语义状态变量（panel / open / show / visible / active …）
+  const scriptBlock = (b.src.match(/<script[^>]*>([\s\S]*?)<\/script>/) || [])[1] || ''
+  const stateVars = new Set()
+  for (const m of scriptBlock.matchAll(/const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*(?:ref|reactive|computed)/g)) {
+    if (G10_STATE_NAME.test(m[1])) stateVars.add(m[1])
+  }
+  // 2) 叠层标签条件表达式里出现的标识符（兜底：状态变量名未必含弹层语义）
+  const tagRe = /<(?:Popup|Dialog|[A-Z][A-Za-z]*Popup|CredentialIssuePage)\b[^>]*>/g
+  let tag
+  while ((tag = tagRe.exec(b.src)) !== null) {
+    for (const attr of tag[0].matchAll(/(?:v-if|v-show|v-model|:show|:visible|:model-value)\s*=\s*"([^"]*)"/g)) {
+      g10Idents(attr[1]).forEach((w) => stateVars.add(w))
+    }
+  }
+  // 有内嵌弹层但未能识别状态变量：不静默 PASS，输出 WARN 交人工核对（不据此 FAIL）
+  if (!stateVars.size) {
+    g10Warn.push(`${b.file}: 有内嵌弹层但未识别到弹层状态变量，需人工核对底栏是否随弹层隐藏`)
+    continue
+  }
+
+  // fixed 底栏类（position:fixed + bottom:0；toast / 扫码层 / 遮罩不满足 bottom:0）
   const ruleRe = /([^{}]+)\{([^{}]*)\}/g
   let m
   const barClasses = []
-  while ((m = ruleRe.exec(b.raw)) !== null) {
+  while ((m = ruleRe.exec(styleTextOf(b.raw))) !== null) {
     const selector = m[1]; const decl = m[2]
     if (/position\s*:\s*fixed/.test(decl) && /bottom\s*:\s*0/.test(decl)) {
       for (const c of selector.matchAll(/\.([A-Za-z0-9_-]+)/g)) barClasses.push(c[1])
@@ -336,13 +390,21 @@ for (const b of bodies) {
     const elRe = new RegExp(`<[^>]*class=["'][^"']*\\b${cls}\\b[^"']*["'][^>]*>`)
     const el = b.src.match(elRe)
     if (!el) continue
-    if (!/\bv-if\s*=/.test(el[0])) {
-      barIssues.push(`${b.file}: 固定底栏 .${cls} 未随弹层隐藏（缺 v-if 绑定弹层状态）`)
+    const cond = el[0].match(/(?:v-if|v-show)\s*=\s*"([^"]*)"/)
+    if (!cond) {
+      barIssues.push(`${b.file}: 固定底栏 .${cls} 未随弹层隐藏（缺 v-if/v-show 绑定弹层状态）`)
+      continue
+    }
+    const boundExact = g10Idents(cond[1]).some((w) => stateVars.has(w))
+    if (!boundExact) {
+      barIssues.push(`${b.file}: 固定底栏 .${cls} 条件未关联弹层状态（v-if/v-show="${cond[1]}"），弹层打开时底栏仍会透出`)
     }
   }
 }
 if (barIssues.length) {
-  add('WARN', 'G10 弹层叠放', `发现 ${barIssues.length} 处内嵌弹层页固定底栏未随弹层隐藏`, barIssues.slice(0, 5).join(' | '))
+  add('FAIL', 'G10 弹层叠放', `发现 ${barIssues.length} 处内嵌弹层页固定底栏未随弹层状态隐藏`, barIssues.slice(0, 5).join(' | '))
+} else if (g10Warn.length) {
+  add('WARN', 'G10 弹层叠放', `${g10Warn.length} 处内嵌弹层页未能自动识别状态变量，需人工核对底栏是否随弹层隐藏`, g10Warn.slice(0, 5).join(' | '))
 } else {
   add('PASS', 'G10 弹层叠放', '内嵌弹层页固定底栏随弹层显隐，不透出底栏按钮')
 }

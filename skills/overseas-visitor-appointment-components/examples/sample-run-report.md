@@ -1,5 +1,7 @@
 # 样例需求试跑报告
 
+> 2026-12-14 更新：`generated/RegulationsConfirmPage.vue` 的返回键已按 ISS-029 改为 `IconBox name="arrow-left"`。下方构建指纹与浏览器实测为 2026-11-10 的结果，未重新测量。
+
 > 目的：验证 Skill 0.2.0 的「输入需求 → 生成项目」链路**真的能跑通**，而不只是文档上写了流程。
 > 日期：2026-11-10 · 试跑目录：`/tmp/skill-sample-run`（`templates/project-starter/` 的干净副本）· 验证方式：Vite 构建 + 无头 Chrome CDP 真实点击。
 

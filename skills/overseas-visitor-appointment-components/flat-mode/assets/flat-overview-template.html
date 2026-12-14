@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>页面总览 · 平铺模式</title>
+<!--
+  平铺模式 · 可复用总览模板
+  · 单文件、原生 JS、无构建依赖；复制本文件改下方数据即可生成新总览。
+  · 节点数据填进 PAGES / POPUPS / LINKS；连线由脚本自动计算，无需手写坐标。
+  · 截图可选：在页面节点的 shot 字段填图片路径（按 375:812 手机比例裁切）；留空则显示矮占位条。
+-->
+<style>
+*{box-sizing:border-box}
+body{background:#eef1f5;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#5d6168;margin:0;padding:36px 40px 90px}
+.wrap{position:relative;max-width:1560px;margin:0 auto}
+h1{text-align:center;font-size:32px;font-weight:700;color:#6b7078;margin:6px 0 8px;letter-spacing:1px}
+.sub{text-align:center;color:#7b828a;font-size:13px;line-height:1.8;margin-bottom:26px}
+h2{font-size:18px;color:#5d6168;margin:42px 0 4px}
+.h2s{font-size:12.5px;color:#7b828a;margin-bottom:14px;line-height:1.7}
+.flow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px;margin:6px 0 18px}
+.node{width:250px;flex:none;border:1.5px solid #a3aab2;border-radius:18px;background:#fff;overflow:hidden}
+.node__shot{position:relative;width:100%;height:88px;background:linear-gradient(180deg,#f6f8fa,#eef1f5);display:flex;align-items:center;justify-content:center;color:#a3aab2;font-size:12px}
+.node__shot--img{aspect-ratio:375/812;height:auto}
+.node__shot img{display:block;width:100%;height:100%;object-fit:cover}
+.node__body{padding:10px 12px 12px}
+.node__title{font-size:13px;font-weight:600;color:#4a4f56;line-height:1.5;display:flex;align-items:center;gap:6px}
+.node__no{flex:none;min-width:26px;text-align:center;font-size:10px;font-weight:700;color:#fff;background:#7c76e0;border-radius:7px;padding:1px 5px}
+.node__route{font-size:10.5px;color:#86909c;margin-top:1px}
+.node__meta{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.node__meta .row{display:flex;gap:5px;font-size:11px;line-height:1.55;color:#5d6168}
+.node__meta .k{flex:none;color:#86909c}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:10px;color:#4a4f56;background:#f2f3f5;border-radius:6px;padding:1px 6px}
+.node--popup{border-style:dashed;border-color:#7c76e0}
+.node--popup .node__shot{background:linear-gradient(180deg,#f3f1ff,#ece9ff)}
+#lines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:5}
+.legend{background:rgba(255,255,255,.65);border:1px solid #dde2e8;border-radius:12px;padding:12px 18px;margin-bottom:18px;font-size:12.5px;line-height:1.8}
+.legend b{color:#4a4f56}
+.legend .sw{display:inline-block;width:14px;border-top:1.6px dashed #7c76e0;vertical-align:middle;margin:0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="ov-title">Demo 界面总览</h1>
+  <div class="sub" id="ov-sub">场景说明：预约单 / 人数 / 状态口径。所有数据为 mock，扫码为模拟。</div>
+
+  <div class="legend">
+    <b>图例</b>：<span class="sw"></span>紫圈 = 点击位置；相邻右侧页面用虚线箭头直连；换行 / 跨组不相邻不画长线，圈旁标「→ 编号」；紫框虚线节点 = 弹窗。
+  </div>
+
+  <div id="groups"></div>
+  <svg id="lines"></svg>
+</div>
+
+<script>
+/* ===================== 节点数据（复制后改这里） ===================== */
+const META = {
+  title: 'Demo 界面总览',
+  sub: '场景说明：预约单 VS20260301001，10 人，到场 8 人入园；凭证发放 / 管理。所有数据为 mock，扫码为模拟。'
+}
+
+// 分组：pages 填 PAGES 的 id 顺序
+const GROUPS = [
+  { id: 'visitor', title: '访客端', desc: '访客自助预约、查看通行凭证；长文案换行，只读字段不可编辑。', pages: ['home', 'form', 'success', 'detail', 'records', 'pass', 'companion'] },
+  { id: 'security', title: '安保端', desc: '出入登记、预约详情、凭证管理与发放；未认证 / 已入园不可选。', pages: ['sec-detail', 'cards', 'issue'] }
+]
+
+// 页面节点
+const PAGES = {
+  home:       { title: '首页', route: '/home', entry: '—（入口）', actions: ['新建预约', '查看通行凭证', '切换语言'], limits: ['须知正文换行，不省略'], outgoing: ['form', 'pass'], shot: '' },
+  form:       { title: '新建预约流程', route: '/appointment/new', entry: '首页「新建预约」', actions: ['选同行人 / 车辆', '填信息', '协议确认'], limits: ['未认证同行人不可选'], outgoing: ['success'], shot: '' },
+  success:    { title: '提交成功', route: '/appointment/success', entry: '表单提交成功', actions: ['分享同行人', '查看通行凭证', '返回首页'], limits: ['凭证文案换行'], outgoing: ['detail', 'pass'], shot: '' },
+  detail:     { title: '预约详情', route: '/appointment/detail', entry: '预约记录 / 成功页进入', actions: ['查看凭证', '查看记录'], limits: ['字段只读'], outgoing: ['records'], shot: '' },
+  records:    { title: '预约记录', route: '/appointment/records', entry: '详情 / 首页进入', actions: ['查看通行凭证弹窗'], limits: ['无凭证时入口置灰'], outgoing: ['detail'], shot: '' },
+  pass:       { title: '访客通行证', route: '/pass', entry: '详情 / 成功页查看凭证', actions: ['展示二维码与有效期'], limits: ['有效期在预约编号下方'], outgoing: [], shot: '' },
+  companion:  { title: '同行人授权', route: '/companion', entry: '分享链接进入', actions: ['同意授权', '查看进度'], limits: ['链接过期显示空态'], outgoing: [], shot: '' },
+  'sec-detail': { title: '安保 · 预约详情', route: '/security/detail', entry: '出入登记列表点入', actions: ['凭证管理', '发放凭证'], limits: ['不可操作状态提示原因'], outgoing: ['cards', 'issue'], shot: '' },
+  cards:      { title: '凭证管理', route: '/security/cards', entry: '安保详情「凭证管理」', actions: ['补发凭证', '查看凭证状态'], limits: ['待发 = 入园 − 已发'], outgoing: ['issue'], shot: '' },
+  issue:      { title: '发放凭证弹层', route: '/security/issue → 详情 issue 面板', entry: '安保详情 / 凭证管理「补发」', actions: ['扫码绑定', '解绑误发卡'], limits: ['最后一张通过后直接提示完成'], outgoing: ['sec-detail'], shot: '' }
+}
+
+// 弹窗节点：owner = 所属页面 id
+const POPUPS = [
+  { id: 'pop-lang', title: '语言切换', owner: 'home', trigger: '页头语言按钮', close: '✕ / 选择后关闭', note: '语言名固定自称' },
+  { id: 'pop-member', title: '选择同行人弹层', owner: 'form', trigger: '同行人卡片「添加」', close: '确定 / 取消', note: '已选人员名单二级叠层' },
+  { id: 'pop-cascader', title: '园区 / 门选择抽屉', owner: 'form', trigger: '园区字段', close: '✕ / 选择后关闭', note: '抽屉 body 独立滚动，搜索吸顶' },
+  { id: 'pop-date', title: '日期选择弹层', owner: 'form', trigger: '日期字段', close: '✕ / 确认', note: '' },
+  { id: 'pop-agreement', title: '协议 / 校验确认弹窗', owner: 'form', trigger: '未勾选协议点下一步', close: '返回 / 同意并继续', note: '' },
+  { id: 'pop-pass', title: '查看通行凭证弹窗', owner: 'records', trigger: '记录卡右侧二维码', close: '✕ / 点遮罩', note: '有效期在预约编号下方' },
+  { id: 'pop-toast', title: '顶部轻提示', owner: 'sec-detail', trigger: '发放 / 操作完成', close: '约 2 秒自动消失', note: '弹层关闭后在父页面保留' }
+]
+
+// 连线：from/to 为节点 id；kind: adjacent 相邻直连 / ref 编号引用 / back 返回
+const LINKS = [
+  { from: 'home', to: 'form', kind: 'adjacent' },
+  { from: 'home', to: 'pass', kind: 'ref' },
+  { from: 'form', to: 'success', kind: 'ref' },
+  { from: 'success', to: 'detail', kind: 'adjacent' },
+  { from: 'success', to: 'pass', kind: 'ref' },
+  { from: 'detail', to: 'records', kind: 'ref' },
+  { from: 'records', to: 'detail', kind: 'back' },
+  { from: 'sec-detail', to: 'cards', kind: 'adjacent' },
+  { from: 'sec-detail', to: 'issue', kind: 'ref' },
+  { from: 'cards', to: 'issue', kind: 'ref' },
+  { from: 'issue', to: 'sec-detail', kind: 'back' }
+]
+/* ===================== 渲染与连线（一般无需改动） ===================== */
+
+const NS = 'http://www.w3.org/2000/svg'
+const wrap = document.querySelector('.wrap')
+const groupsEl = document.getElementById('groups')
+const svg = document.getElementById('lines')
+
+document.getElementById('ov-title').textContent = META.title
+document.getElementById('ov-sub').textContent = META.sub
+
+function nodeEl(id) { return document.getElementById('node-' + id) }
+
+// 全局编号：先页面（分组顺序），再弹窗；标签「→ 编号」用此编号
+const nodeNo = {}
+const orderedIds = []
+GROUPS.forEach(g => g.pages.forEach(pid => orderedIds.push(pid)))
+POPUPS.forEach(pp => orderedIds.push(pp.id))
+orderedIds.forEach((id, i) => { nodeNo[id] = String(i + 1).padStart(2, '0') })
+
+function badge(no) { return `<span class="node__no">${no}</span>` }
+
+function pageNode(pid, p) {
+  const el = document.createElement('div')
+  el.className = 'node'
+  el.id = 'node-' + pid
+  const tags = (p.actions || []).map(a => `<span class="tag">${a}</span>`).join('')
+  const limits = (p.limits || []).map(l => `<div class="row"><span class="k">限制</span><span>${l}</span></div>`).join('')
+  el.innerHTML = `
+    <div class="node__shot${p.shot ? ' node__shot--img' : ''}">${p.shot ? `<img src="${p.shot}" alt="${p.title}">` : '界面截图'}</div>
+    <div class="node__body">
+      <div class="node__title">${badge(nodeNo[pid])}${p.title}</div>
+      <div class="node__route">${p.route}</div>
+      <div class="tags">${tags}</div>
+      <div class="node__meta">
+        <div class="row"><span class="k">入口</span><span>${p.entry}</span></div>
+        ${limits}
+      </div>
+    </div>`
+  return el
+}
+
+function popupNode(pp) {
+  const el = document.createElement('div')
+  el.className = 'node node--popup'
+  el.id = 'node-' + pp.id
+  el.innerHTML = `
+    <div class="node__shot">弹窗</div>
+    <div class="node__body">
+      <div class="node__title">${badge(nodeNo[pp.id])}${pp.title}</div>
+      <div class="node__meta">
+        <div class="row"><span class="k">归属</span><span>${nodeNo[pp.owner]} ${PAGES[pp.owner].title}</span></div>
+        <div class="row"><span class="k">触发</span><span>${pp.trigger}</span></div>
+        <div class="row"><span class="k">关闭</span><span>${pp.close}</span></div>
+        ${pp.note ? `<div class="row"><span class="k">备注</span><span>${pp.note}</span></div>` : ''}
+      </div>
+    </div>`
+  return el
+}
+
+// 渲染分组：页面节点
+GROUPS.forEach(g => {
+  const sec = document.createElement('section')
+  sec.innerHTML = `<h2>${g.title}</h2><div class="h2s">${g.desc}</div>`
+  const flow = document.createElement('div')
+  flow.className = 'flow'
+  g.pages.forEach(pid => flow.appendChild(pageNode(pid, PAGES[pid])))
+  sec.appendChild(flow)
+  groupsEl.appendChild(sec)
+})
+
+// 弹窗节点：单独一排，归属写进卡片，不画跨页长线
+const popSec = document.createElement('section')
+popSec.innerHTML = `<h2>弹窗 / 浮层</h2><div class="h2s">弹窗只列节点，归属写在卡片内；不展开内部表单字段。</div>`
+const popFlow = document.createElement('div')
+popFlow.className = 'flow'
+POPUPS.forEach(pp => popFlow.appendChild(popupNode(pp)))
+popSec.appendChild(popFlow)
+groupsEl.appendChild(popSec)
+
+function rel(el) {
+  const r = el.getBoundingClientRect(), w = wrap.getBoundingClientRect()
+  return { l: r.left - w.left, r: r.right - w.left, t: r.top - w.top, b: r.bottom - w.top, w: r.width, h: r.height }
+}
+function mkPath(d, fill) {
+  const p = document.createElementNS(NS, 'path')
+  p.setAttribute('d', d)
+  if (fill) { p.setAttribute('fill', '#7c76e0') } else { p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#7c76e0'); p.setAttribute('stroke-width', '1.4'); p.setAttribute('stroke-dasharray', '5 4'); p.setAttribute('stroke-linejoin', 'round') }
+  svg.appendChild(p)
+}
+
+function draw() {
+  while (svg.firstChild) svg.removeChild(svg.firstChild)
+  const w = wrap.getBoundingClientRect()
+  svg.setAttribute('width', w.width); svg.setAttribute('height', w.height)
+
+  // 统计每个源节点的出线条数，多条时在卡片纵向区间内上下错开，避免点线挤在一起
+  const outCount = {}, outIdx = {}
+  LINKS.forEach(l => { outCount[l.from] = (outCount[l.from] || 0) + 1 })
+
+  LINKS.forEach(link => {
+    const a = nodeEl(link.from), b = nodeEl(link.to)
+    if (!a || !b) return
+    const A = rel(a), B = rel(b)
+    const k = outIdx[link.from] || 0
+    outIdx[link.from] = k + 1
+    const n = outCount[link.from]
+    const y = n > 1 ? A.t + ((k + 1) / (n + 1)) * A.h : (A.t + A.b) / 2
+
+    // 紫色点击圈，落在卡片外侧，不遮挡卡片文字
+    const circle = document.createElementNS(NS, 'circle')
+    circle.setAttribute('cx', A.r + 4); circle.setAttribute('cy', y); circle.setAttribute('r', 5)
+    circle.setAttribute('fill', '#7c76e0')
+    svg.appendChild(circle)
+
+    if (link.kind === 'adjacent') {
+      // 相邻右侧：从圆圈拉基础虚线箭头到目标左缘
+      mkPath(`M${A.r + 10} ${y} H${B.l - 8}`)
+      mkPath(`M${B.l - 8} ${y - 4.5} L${B.l} ${y} L${B.l - 8} ${y + 4.5} Z`, true)
+    } else {
+      // 换行 / 跨章节 / 不相邻：不画长线，圆圈旁小标签「→ 编号」
+      const t = document.createElementNS(NS, 'text')
+      t.setAttribute('x', A.r + 15); t.setAttribute('y', y + 3)
+      t.setAttribute('font-size', '10'); t.setAttribute('fill', '#7c76e0')
+      t.textContent = `→ ${nodeNo[link.to]}`
+      svg.appendChild(t)
+    }
+  })
+}
+
+window.addEventListener('load', () => { Promise.all([].map.call(document.images, i => i.decode ? i.decode().catch(() => {}) : 0)).then(draw); draw() })
+window.addEventListener('resize', draw)
+setTimeout(draw, 300); setTimeout(draw, 1200)
+</script>
+</body>
+</html>

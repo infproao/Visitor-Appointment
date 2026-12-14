@@ -33,7 +33,7 @@
 
       <footer class="sidebar__footer">
         <p>Figma 文件 <code>JRpDmIIybR17xUVA8s9sK4</code></p>
-        <p>已注册组件 34 个 · 可用于页面与模板搭建</p>
+        <p>已注册组件 35 个 + 1 兼容别名 · 可用于页面与模板搭建</p>
       </footer>
     </aside>
 
@@ -140,7 +140,9 @@
                   <ActionBar variant="selection" :count="10" selection-text="已选择：选项1、选项2 等 10 项" @selection="lastAction = '查看已选'" @confirm="lastAction = '确定(10)'" />
                   <p class="demo__state">auth · 附加授权 + 取消 / 下一步（入园操作）</p>
                   <ActionBar variant="auth" @scan="lastAction = '附加授权'" @cancel="lastAction = '取消'" @confirm="lastAction = '下一步'" />
-                  <p class="demo__hint">最近操作：{{ lastAction || '无' }}。三种样式共用同一组件，按钮复用 Button、图标复用 IconBox；已选摘要按多语言换行约定展示完整文案，不写省略号。</p>
+                  <p class="demo__state">dual · confirmDisabled（未满足提交条件，主提交禁用）</p>
+                  <ActionBar variant="dual" confirm-disabled @cancel="lastAction = '取消'" @confirm="lastAction = '不应触发：已禁用'" />
+                  <p class="demo__hint">最近操作：{{ lastAction || '无' }}。三种样式共用同一组件，按钮复用 Button、图标复用 IconBox；已选摘要按多语言换行约定展示完整文案，不写省略号。{{ '\n' }}confirmDisabled=true 时只有主提交按钮禁用（复用 Button 既有禁用态配色），selection 摘要按钮仍按 count 启用逻辑，两者互不影响。</p>
                 </template>
 
                 <template v-else-if="current.id === 'Checkbox'">
@@ -272,6 +274,9 @@
                 <template v-else-if="current.id === 'ApprovalTimeline'">
                   <ApprovalTimeline :items="flowItems" :people="people" />
                   <p class="demo__hint">入园显示绿色「入园（5）」；出园显示中性「出园（10）」；「更多」紧跟人员文本显示，点击打开对应的入园人 / 出园人列表。</p>
+                  <p class="demo__state">tags + external · 额外标签组与外部链接入口</p>
+                  <ApprovalTimeline :items="flowItemsWithExternal" :people="people" :tags="['门禁核验', { label: '已放行', status: 'success' }]" :external="{ label: '查看门禁系统原始记录', href: '#security-records' }" />
+                  <p class="demo__hint">tags 传字符串或 { label, status } 均可，样式沿用每条记录的 Tag 口径；external 为 { label, href } 最小结构，未传时不显示。</p>
                 </template>
 
                 <!-- Popup 独立组件展示 -->
@@ -535,6 +540,7 @@ const memberOptions = [{ id: 'm1', name: '何枢' }, { id: 'm2', name: '孙楠' 
 const memberSelected = ref(['m1'])
 const languages = [{ code: 'CN', label: '中文' }, { code: 'EN', label: '英语' }, { code: 'TH', label: '泰语' }, { code: 'VN', label: '越南语' }]
 const selectOptions = ['商务', '学术访问', '英语']
+const flowItemsWithExternal = [{ id: 3, time: '2026-08-01 09:21', operator: '李彤运', tag: '入园（5）', status: 'done', description: '门禁核验通过，记录已同步至门禁系统。', people: '郭星睿，战益达', more: false }]
 const flowItems = [{ id: 1, time: '2026-08-01 09:21', operator: '李彤运', tag: '入园（5）', status: 'done', description: '访客寄存物品：2 个打火机，1 部手机。', people: '郭星睿，战益达，陈三，战硕硕', more: false }, { id: 2, time: '2026-08-01 19:21', operator: '李彤运', tag: '出园（10）', peopleCount: 50, status: 'waiting', people: '郭星睿，战益达，陈三，战硕硕，张益达，战益达，陈三...', more: true }]
 const people = [{ id: 'p1', name: '何枢' }, { id: 'p2', name: '王哇山' }, { id: 'p3', name: '李卓豫' }, { id: 'p4', name: '周家福' }, { id: 'p5', name: '郑文鉴' }, { id: 'p6', name: '何引琪' }, { id: 'p7', name: '周伟林' }, { id: 'p8', name: '赵英艳' }, { id: 'p9', name: '赵学海' }, { id: 'p10', name: '冯修岚' }, { id: 'p11', name: '冯修岚' }]
 const registration = { title: '2026/3/23日访问瑞嘉工业园区', status: '审批中', park: '瑞嘉工业园区', host: 'zhansna', number: 'VS20250728001' }

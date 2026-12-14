@@ -1,10 +1,11 @@
 <template>
   <!-- 样例需求生成页：访客须知确认（决策树分支 C）
        只做「375 布局 + 组件编排 + 数据」，全部控件来自 component-registry.md 2.0 表：
-       Field / Checkbox / Button / Popup / Dialog；不复制组件内部 CSS，不自绘控件。 -->
+       Field / Checkbox / Button / Popup / Dialog / IconBox；不复制组件内部 CSS，不自绘控件。
+       返回键：IconBox name="arrow-left"（包内 IconLeft，见 ISS-029），引用路径 ../components/figma/IconBox.vue。 -->
   <main class="figma-phone regulations-page">
     <header class="regulations-page__header">
-      <button type="button" class="regulations-page__back" @click="goBack">‹</button>
+      <button type="button" class="regulations-page__back" @click="goBack"><IconBox name="arrow-left" :size="20" color="#1D2129" /></button>
       <h1>{{ t('regulation.title') }}</h1>
     </header>
 
@@ -59,6 +60,7 @@ import Checkbox from '../components/figma/Checkbox.vue'
 import Button from '../components/figma/Button.vue'
 import Popup from '../components/figma/Popup.vue'
 import Dialog from '../components/figma/Dialog.vue'
+import IconBox from '../components/figma/IconBox.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -96,7 +98,7 @@ function nextStep() {
 <style scoped>
 .regulations-page { position: relative; width: 375px; min-height: 812px; margin: 0 auto; padding: 0 16px 32px; box-sizing: border-box; overflow-x: clip; color: #1D2129; background: #F2F3F5 url('../assets/bg-image-2.svg') center top / 375px 486px no-repeat; }
 .regulations-page__header { height: 68px; display: flex; align-items: center; gap: 8px; }
-.regulations-page__back { width: 32px; height: 32px; border: 0; background: transparent; color: #1D2129; font-size: 24px; cursor: pointer; }
+.regulations-page__back { width: 32px; height: 32px; border: 0; background: transparent; color: #1D2129; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .regulations-page__header h1 { margin: 0; font: 600 24px/32px "PingFang SC", sans-serif; }
 .regulations-card { margin-top: 16px; padding: 24px 16px; border-radius: 12px; background: #FFFFFF; display: grid; gap: 16px; }
 .regulations-card h2 { margin: 0; font: 600 18px/24px "PingFang SC", sans-serif; }

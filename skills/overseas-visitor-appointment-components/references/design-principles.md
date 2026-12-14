@@ -42,7 +42,7 @@
 
 **等用户明确裁决选一个后才动手**；裁决后仍优先用现有 prop，确实缺才补最小 prop。
 
-当前登记在案的能力缺口：`Field` 只读态单行 `<input>` 无法换行（顶部园区名换行仍待裁决）、`CollapseItem` / `FieldCheckbox` / `ScanFrame` 未沉淀、`IconBox` 图标集待补。
+当前登记在案的能力缺口：`Field` 只读态单行 `<input>` 无法换行（顶部园区名换行仍待裁决）、`CollapseItem` / `FieldCheckbox` / `ScanFrame` 未沉淀。（`IconBox` 图标集缺口已于 2026-12-14 裁决落地，不再列缺口。）
 
 ## 四、视觉与组件复用
 
@@ -155,6 +155,15 @@
 | ISS-012 | 组件能力 | `Tabs` 提供 `underline`（选中短横线）/ `showLine`（容器底边线）开关；弹层内可关闭，不再 `:deep` 覆盖 | 人工核对 | `Tabs.vue` |
 | ISS-013 | 文案一致 | 同一动作 / 状态全局同一用词，不「确认 / 确定」混用；三语 `zh/en/th` key 与中文语义一致 | 人工核对 | 结果级约束第 10 条 |
 | ISS-019 | 弹层叠放 | 内嵌弹层打开期间，背景页 `fixed` 固定底栏随弹层 `v-if` 隐藏；禁止只靠 z-index 压盖，避免底栏落到画布外漏盖 | 门禁 G10 | 结果级约束第 12 条；清单 #4 |
+| ISS-020 | 图标来源 | 图标统一走 `IconBox`，来源为 `@arco-iconbox/vue-pangea-mobile@1.0.25` 的具名导入组件；**禁止手写 Figma 导出的 SVG path**、禁止 emoji 自绘字形。`scan-qr-code`（别名 `scan`）为唯一例外（用户裁决保留 Figma 形状，由内部 `IconScanQrCode.vue` 承载） | 人工核对：查组件内无 `<svg><path d=…>` 手写图标；`IconBox` 映射表外的新图标必须先补映射 | `IconBox.vue` `ICONS` 映射 / `IconScanQrCode.vue` |
+| ISS-021 | 图标复用 | 不用 Vant 图标组件（`van-icon`）；语言弹层关闭 / 勾选、日期弹层关闭一律用 `IconBox`（`close` / `check`），并删除 `:deep(.van-icon)` 残留样式；`Uploader.vue` 为用户裁决例外，保留原 `van-icon photograph` 样式，不迁移、不改尺寸 | 可执行核对：`grep -rn "van-icon" templates/project-starter/src` 必须为 0（唯一例外：`Uploader.vue` 保留原 `van-icon photograph`，用户 2026-12-14 裁决） | `LanguagePopup.vue`、`DatePicker.vue`、`Popup.vue`（Uploader 例外） |
+| ISS-022 | 组件能力 | `ActionBar` 支持 `confirmDisabled`：`true` 时主提交按钮禁用并走 `Button` 既有 `form="disabled"` 配色；`selection` 摘要按钮仍按 `count` 独立启停，两套逻辑不得互相牵连 | 人工核对：传 `confirm-disabled`，主提交不可点击、摘要按钮仍按 count 变化 | `ActionBar.vue` `confirmDisabled` / `confirmForm` |
+| ISS-023 | 组件能力 | `ApprovalTimeline` 支持 `tags`（字符串或 `{ label, status }`，样式沿用 `item.tag` 的 `Tag` 口径）与 `external`（`{ label, href }` 最小结构，外部入口）；均未传时保持原表现；`FlowRecordCard` 别名不变 | 人工核对：不传两 prop 与原视觉一致；传了才出现额外标签组与外部链接 | `ApprovalTimeline.vue` `tags` / `external` |
+| ISS-025 | 组件能力 | `Cascader` 标题场景用 `variant="title"`：无边框无底色、16/24 w600 标题文字 + 12×12 实心三角；`field`（默认）才是带边框选择框 + 下拉箭头；标题态不得套边框 | 人工核对：标题入口传 `variant="title"`，不沿用 field 边框态 | `Cascader.vue` `variant` prop / `.cascader--title` |
+| ISS-026 | 多语言 | 语言切换固定三语 `zh / en / th`，语言名取 `language.*`；新增 / 改动文案三语 key 同步齐全，不缺 key、不留未翻译占位 | 人工核对：`LocaleSwitcher.vue` `languageKeys` 与 `i18n.js` 三语段逐条对照 | `LocaleSwitcher.vue`、`i18n.js` |
+| ISS-027 | 列表样式 | 访客须知等编号列表用 `ol`，`margin/padding` 清零、`list-style: none`，序号走 `li::marker` 主色；不叠加默认 ol/ul 内边距，不另起自绘序号 | 人工核对：查须知列表 `ol` 样式与 marker 着色 | `HomePage.vue` `.regulations-sheet ol / li::marker` |
+| ISS-028 | 组件复用 | 折叠 / 展开箭头走 `IconBox name="down"`（12px，展开态旋转），由 `showIcon` 开关；不自绘三角、不用文字箭头、不用 Vant 图标 | 人工核对：折叠项箭头为 IconBox，open 态旋转正确 | `CollapseItem.vue` `showIcon` / `IconBox down` |
+| ISS-029 | 返回键 | 返回键统一用 `IconBox name="arrow-left"`（包内 `IconLeft`，chevron 无箭杆），不用文字字形「‹」、不自绘 | 可执行核对：`grep -rn "‹" templates/project-starter/src` 必须为 0 条 | `PageFrame.vue` `.page-header__back`、`SpecialPagesPreview.vue` `.template-overlay__back` |
 
 > 新踩到的坑先登记 `demo-issue-log.md`；经人工判定为共性后再回流进本表，并在对应层补规则 / 组件 / 门禁。
 
